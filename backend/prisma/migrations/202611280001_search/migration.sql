@@ -1,0 +1,1 @@
+CREATE INDEX founder_search ON founder_profiles USING gin (to_tsvector('simple', coalesce(company_name,'') || ' ' || coalesce(tagline,'') || ' ' || coalesce(problem,'') || ' ' || coalesce(solution,'')));

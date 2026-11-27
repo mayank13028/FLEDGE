@@ -1,0 +1,441 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  founder
+  investor
+  admin
+}
+
+enum Category {
+  normal
+  premium
+}
+
+enum Stage {
+  idea
+  mvp
+  revenue
+}
+
+enum ProfileStatus {
+  draft
+  under_review
+  live
+  needs_improvement
+}
+
+enum Verification {
+  pending
+  approved
+  rejected
+}
+
+enum OrgType {
+  vc
+  angel
+  corporate
+  government
+  other
+}
+
+enum InterestStatus {
+  pending
+  accepted
+  declined
+}
+
+enum Plan {
+  monthly
+  annual
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  expired
+  cancelled
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+}
+
+enum Purpose {
+  verify_email
+  reset_password
+}
+
+enum JobStatus {
+  queued
+  running
+  done
+  failed
+}
+
+enum ReportStatus {
+  open
+  reviewed
+  actioned
+  dismissed
+}
+
+enum FileKind {
+  logo
+  deck
+  financials
+  verification
+  video
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  name String
+  email String @unique
+  password_hash String
+  role Role
+  phone String?
+  is_verified Boolean @default(false)
+  is_active Boolean @default(true)
+  last_login_at DateTime?
+  phone_verified Boolean @default(false)
+  failures Int @default(0)
+  locked_until DateTime?
+  founder_user_id Founder? @relation("Founder_user_id")
+  investor_user_id Investor? @relation("Investor_user_id")
+  notification_user_id Notification[] @relation("Notification_user_id")
+  override_admin_id Override[] @relation("Override_admin_id")
+  refresh_user_id Refresh[] @relation("Refresh_user_id")
+  otp_user_id Otp[] @relation("Otp_user_id")
+  report_reporter_user_id Report[] @relation("Report_reporter_user_id")
+  report_target_user_id Report[] @relation("Report_target_user_id")
+  audit_actor_user_id Audit[] @relation("Audit_actor_user_id")
+  file_owner_user_id File[] @relation("File_owner_user_id")
+  @@map("users")
+}
+
+model Founder {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  user_id Int @unique
+  company_name String?
+  tagline String?
+  logo_url String?
+  sector String?
+  stage Stage?
+  location String?
+  founded_on DateTime?
+  website String?
+  problem String?
+  solution String?
+  target_market String?
+  business_model String?
+  revenue BigInt?
+  users_count Int?
+  team_size Int?
+  ask_amount BigInt?
+  equity_offered Float?
+  use_of_funds String?
+  roadmap_1y String?
+  roadmap_3y String?
+  growth_plan String?
+  competitors String?
+  deck_url String?
+  financials_url String?
+  video_url String?
+  status ProfileStatus @default(draft)
+  views_count Int @default(0)
+  completion_pct Int @default(0)
+  submitted_at DateTime?
+  current_ai_evaluation_id Int? @unique
+  category_override Category?
+  is_flagged Boolean @default(false)
+  updated_at DateTime @updatedAt
+  user User @relation("Founder_user_id", fields: [user_id], references: [id], onDelete: Cascade)
+  current_ai_evaluation Evaluation? @relation("Founder_current_ai_evaluation_id", fields: [current_ai_evaluation_id], references: [id], onDelete: SetNull)
+  round_startup_id Round[] @relation("Round_startup_id")
+  holding_startup_id Holding[] @relation("Holding_startup_id")
+  evaluation_startup_id Evaluation[] @relation("Evaluation_startup_id")
+  interest_startup_id Interest[] @relation("Interest_startup_id")
+  saved_startup_id Saved[] @relation("Saved_startup_id")
+  view_startup_id View[] @relation("View_startup_id")
+  override_startup_id Override[] @relation("Override_startup_id")
+  connection_startup_id Connection[] @relation("Connection_startup_id")
+  job_startup_id Job[] @relation("Job_startup_id")
+  report_target_startup_id Report[] @relation("Report_target_startup_id")
+  @@map("founder_profiles")
+  @@index([sector])
+  @@index([stage])
+  @@index([status])
+  @@index([location])
+}
+
+model Round {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  startup_id Int
+  round_name String
+  amount BigInt
+  investors String
+  raised_on DateTime?
+  startup Founder @relation("Round_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  @@map("funding_history")
+}
+
+model Holding {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  startup_id Int
+  holder_name String
+  percentage Float
+  startup Founder @relation("Holding_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  @@map("shareholding")
+}
+
+model Evaluation {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  startup_id Int
+  total_score Float
+  category Category
+  criteria_scores Json
+  criteria_reasons Json
+  summary String
+  strengths String[]
+  risks String[]
+  improvement_tips String[]
+  missing_fields String[]
+  data_completeness Float
+  model_name String
+  rubric_version String
+  founder_current_ai_evaluation_id Founder? @relation("Founder_current_ai_evaluation_id")
+  startup Founder @relation("Evaluation_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  @@map("ai_evaluations")
+  @@index([category])
+  @@index([startup_id, created_at])
+}
+
+model Investor {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  user_id Int @unique
+  organisation_name String?
+  org_type OrgType?
+  contact_person String?
+  interested_sectors String[]
+  preferred_stages Stage[]
+  verification_status Verification @default(pending)
+  proof_url String?
+  user User @relation("Investor_user_id", fields: [user_id], references: [id], onDelete: Cascade)
+  subscription_investor_id Subscription[] @relation("Subscription_investor_id")
+  interest_investor_id Interest[] @relation("Interest_investor_id")
+  saved_investor_id Saved[] @relation("Saved_investor_id")
+  view_investor_id View[] @relation("View_investor_id")
+  connection_investor_id Connection[] @relation("Connection_investor_id")
+  @@map("investor_profiles")
+}
+
+model Subscription {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  investor_id Int
+  plan Plan
+  start_date DateTime?
+  end_date DateTime?
+  status SubscriptionStatus @default(pending)
+  payment_order_id String? @unique
+  auto_expired_at DateTime?
+  reminder_sent_at DateTime?
+  renewal_cancelled Boolean @default(false)
+  investor Investor @relation("Subscription_investor_id", fields: [investor_id], references: [id], onDelete: Cascade)
+  payment_subscription_id Payment[] @relation("Payment_subscription_id")
+  @@map("subscriptions")
+  @@index([investor_id, status, end_date])
+}
+
+model Payment {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  subscription_id Int
+  amount Int
+  currency String
+  gateway_reference String?
+  gateway_order_id String @unique
+  gateway_payment_id String? @unique
+  raw_payload Json?
+  status PaymentStatus @default(pending)
+  subscription Subscription @relation("Payment_subscription_id", fields: [subscription_id], references: [id], onDelete: Cascade)
+  @@map("payments")
+}
+
+model Interest {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  investor_id Int
+  startup_id Int
+  status InterestStatus @default(pending)
+  message String?
+  responded_at DateTime?
+  investor Investor @relation("Interest_investor_id", fields: [investor_id], references: [id], onDelete: Cascade)
+  startup Founder @relation("Interest_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  connection_interest_id Connection? @relation("Connection_interest_id")
+  @@map("interests")
+  @@unique([investor_id, startup_id])
+}
+
+model Saved {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  investor_id Int
+  startup_id Int
+  investor Investor @relation("Saved_investor_id", fields: [investor_id], references: [id], onDelete: Cascade)
+  startup Founder @relation("Saved_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  @@map("saved_startups")
+  @@unique([investor_id, startup_id])
+}
+
+model View {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  startup_id Int
+  investor_id Int
+  viewed_at DateTime @default(now())
+  startup Founder @relation("View_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  investor Investor @relation("View_investor_id", fields: [investor_id], references: [id], onDelete: Cascade)
+  @@map("startup_views")
+  @@index([investor_id, startup_id, viewed_at])
+}
+
+model Notification {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  user_id Int
+  type String
+  message String
+  meta Json?
+  is_read Boolean @default(false)
+  user User @relation("Notification_user_id", fields: [user_id], references: [id], onDelete: Cascade)
+  @@map("notifications")
+}
+
+model Override {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  startup_id Int
+  admin_id Int
+  old_category Category
+  new_category Category
+  reason String
+  startup Founder @relation("Override_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  admin User @relation("Override_admin_id", fields: [admin_id], references: [id], onDelete: Cascade)
+  @@map("admin_overrides")
+}
+
+model Refresh {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  user_id Int
+  token_hash String @unique
+  expires_at DateTime
+  revoked_at DateTime?
+  user_agent String?
+  ip String?
+  user User @relation("Refresh_user_id", fields: [user_id], references: [id], onDelete: Cascade)
+  @@map("refresh_tokens")
+}
+
+model Otp {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  user_id Int
+  code_hash String
+  purpose Purpose
+  expires_at DateTime
+  attempts Int @default(0)
+  consumed_at DateTime?
+  user User @relation("Otp_user_id", fields: [user_id], references: [id], onDelete: Cascade)
+  @@map("email_otps")
+  @@index([user_id, purpose, created_at])
+}
+
+model Connection {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  interest_id Int @unique
+  investor_id Int
+  startup_id Int
+  interest Interest @relation("Connection_interest_id", fields: [interest_id], references: [id], onDelete: Cascade)
+  investor Investor @relation("Connection_investor_id", fields: [investor_id], references: [id], onDelete: Cascade)
+  startup Founder @relation("Connection_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  @@map("connections")
+}
+
+model Job {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  startup_id Int
+  status JobStatus @default(queued)
+  attempts Int @default(0)
+  last_error String?
+  run_after DateTime @default(now())
+  finished_at DateTime?
+  lease_until DateTime?
+  startup Founder @relation("Job_startup_id", fields: [startup_id], references: [id], onDelete: Cascade)
+  @@map("ai_jobs")
+  @@index([status, run_after])
+}
+
+model Report {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  reporter_user_id Int
+  target_user_id Int?
+  target_startup_id Int?
+  reason String
+  status ReportStatus @default(open)
+  reporter_user User @relation("Report_reporter_user_id", fields: [reporter_user_id], references: [id], onDelete: Cascade)
+  target_user User? @relation("Report_target_user_id", fields: [target_user_id], references: [id], onDelete: SetNull)
+  target_startup Founder? @relation("Report_target_startup_id", fields: [target_startup_id], references: [id], onDelete: SetNull)
+  @@map("reports")
+}
+
+model Audit {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  actor_user_id Int?
+  action String
+  entity String
+  entity_id Int?
+  metadata Json?
+  actor_user User? @relation("Audit_actor_user_id", fields: [actor_user_id], references: [id], onDelete: SetNull)
+  @@map("audit_logs")
+}
+
+model File {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  owner_user_id Int
+  kind FileKind
+  storage_key String @unique
+  url String
+  mime String
+  size_bytes Int
+  owner_user User @relation("File_owner_user_id", fields: [owner_user_id], references: [id], onDelete: Cascade)
+  @@map("files")
+}
+
+model Setting {
+  id Int @id @default(autoincrement())
+  created_at DateTime @default(now())
+  key String @unique
+  value Json
+  @@map("settings")
+}
