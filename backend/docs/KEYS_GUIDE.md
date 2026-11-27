@@ -10,9 +10,9 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 
 Set `AI_MOCK=true`, `PAYMENT_MOCK=true`, `EMAIL_MOCK=true`, and `STORAGE_PROVIDER=local`. Development email prints the verification code to the backend console. The test transport keeps it in process memory. For seeding, supply your own `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Optional `DEMO_PASSWORD` makes repeated demo logins predictable.
 
-## PostgreSQL on Render
+## Neon PostgreSQL
 
-Create a PostgreSQL database in the same region as the API. From its connection settings, copy the internal connection URL into the web service's `DATABASE_URL`. Use the external URL with TLS for your local migration client. The blueprint wires the internal connection automatically.
+Use the direct PostgreSQL connection string for the intended Neon branch and database. Keep the TLS parameters and include `schema=fledge` in the query string. Set the resulting URL as `DATABASE_URL` in the local backend `.env` and in the Render service's secret environment settings. For an existing Render service, update this secret in its dashboard and redeploy.
 
 ## Razorpay test checkout
 

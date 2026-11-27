@@ -1,8 +1,3 @@
-databases:
-  - name: fledge-db
-    databaseName: fledge
-    user: fledge
-    plan: 0.1c-256mb
 services:
   - type: web
     name: fledge-api
@@ -18,9 +13,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: fledge-db
-          property: connectionString
+        sync: false
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET

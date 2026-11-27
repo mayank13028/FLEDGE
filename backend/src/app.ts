@@ -131,7 +131,7 @@ app.get("/", (_req, res) =>
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.get("/health/ready", async (_req, res) => {
   try {
-    await db.$queryRaw`SELECT 1`;
+    await db.founder.findFirst({ select: { current_ai_evaluation_id: true } });
     res.json({ status: "ready" });
   } catch {
     res

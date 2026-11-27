@@ -1,5 +1,5 @@
-﻿import { Router } from "express";
-import { db } from "../../lib/db.js";
+import { Router } from "express";
+import { db, sqlTable } from "../../lib/db.js";
 import { route, subject, id } from "../../lib/http.js";
 import {
   accessible,
@@ -31,7 +31,7 @@ startups.get(
     const result = await db.$transaction(async (tx) => {
       const uid = subject(res).id,
         startupId = id.parse(req.params.id);
-      await tx.$queryRaw`SELECT id FROM founder_profiles WHERE id=${startupId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM ${sqlTable("founder_profiles")} WHERE id=${startupId} FOR UPDATE`;
       const { startup: p, investor } = await accessible(uid, startupId, tx);
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(${p.id}::int,${investor.id}::int)::text`;
       if (

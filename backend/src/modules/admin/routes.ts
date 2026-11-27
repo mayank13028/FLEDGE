@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { db } from "../../lib/db.js";
+import { db, sqlTable } from "../../lib/db.js";
 import {
   id,
   clean,
@@ -164,7 +164,7 @@ admin.post(
         .parse(req.body),
       uid = subject(res).id;
     await db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM founder_profiles WHERE id=${key} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM ${sqlTable("founder_profiles")} WHERE id=${key} FOR UPDATE`;
       const p = await tx.founder.findUnique({
         where: { id: key },
         include: { current_ai_evaluation: true },
@@ -195,7 +195,7 @@ for (const action of ["flag", "unflag", "re-evaluate"] as const)
       const key = id.parse(req.params.id),
         uid = subject(res).id;
       await db.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM founder_profiles WHERE id=${key} FOR UPDATE`;
+        await tx.$queryRaw`SELECT id FROM ${sqlTable("founder_profiles")} WHERE id=${key} FOR UPDATE`;
         const p = await tx.founder.findUnique({ where: { id: key } });
         if (!p) fail(404, "NOT_FOUND", "Startup unavailable");
         if (action === "re-evaluate") {

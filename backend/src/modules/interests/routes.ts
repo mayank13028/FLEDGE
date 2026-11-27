@@ -1,7 +1,7 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
-import { db } from "../../lib/db.js";
+import { db, sqlTable } from "../../lib/db.js";
 import {
   fail,
   id,
@@ -83,7 +83,7 @@ for (const [action, status] of [
             ? "Your interest was accepted. Contact details are available in Connections."
             : "The founder declined your interest request.";
       const { row, recipient } = await db.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM interests WHERE id=${key} FOR UPDATE`;
+        await tx.$queryRaw`SELECT id FROM ${sqlTable("interests")} WHERE id=${key} FOR UPDATE`;
         const old = await tx.interest.findUnique({
           where: { id: key },
           include: {

@@ -1,6 +1,6 @@
-﻿import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { Router } from "express";
-import { db } from "../../lib/db.js";
+import { db, sqlTable } from "../../lib/db.js";
 import {
   fail,
   route,
@@ -78,7 +78,7 @@ const save = route(async (req, res) => {
     user_id = subject(res).id;
   const { funding_history, shareholding, ...fields } = input;
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM users WHERE id=${user_id} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM ${sqlTable("users")} WHERE id=${user_id} FOR UPDATE`;
     const existing = await tx.founder.findUnique({ where: { user_id } });
     if (existing?.status === "under_review")
       fail(409, "REVIEW_IN_PROGRESS", "Wait for the current evaluation");
@@ -148,7 +148,7 @@ founder.post(
   route(async (_req, res) => {
     const uid = subject(res).id;
     await db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM users WHERE id=${uid} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM ${sqlTable("users")} WHERE id=${uid} FOR UPDATE`;
       const p = await tx.founder.findUnique({
         where: { user_id: uid },
         include: { holding_startup_id: true },

@@ -1,7 +1,7 @@
-﻿import { recommend } from "../ai/optional.js";
+import { recommend } from "../ai/optional.js";
 import { z } from "zod";
 import type { Prisma, Category } from "@prisma/client";
-import { db } from "../../lib/db.js";
+import { db, sqlTable } from "../../lib/db.js";
 import { pageFields, paged, paging, clean } from "../../lib/http.js";
 import {
   category,
@@ -103,7 +103,7 @@ export async function discover(
     if (f.q) {
       const hits = await db.$queryRaw<
         { id: number }[]
-      >`SELECT id FROM founder_profiles WHERE to_tsvector('simple',coalesce(company_name,'') || ' ' || coalesce(tagline,'') || ' ' || coalesce(problem,'') || ' ' || coalesce(solution,'')) @@ websearch_to_tsquery('simple',${f.q})`;
+      >`SELECT id FROM ${sqlTable("founder_profiles")} WHERE to_tsvector('simple',coalesce(company_name,'') || ' ' || coalesce(tagline,'') || ' ' || coalesce(problem,'') || ' ' || coalesce(solution,'')) @@ websearch_to_tsquery('simple',${f.q})`;
       and.push({ id: { in: hits.map((row) => row.id) } });
     }
     and.push({ ask_amount: { gte: f.ask_min, lte: f.ask_max } });

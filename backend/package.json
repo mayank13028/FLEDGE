@@ -14,6 +14,7 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
+    "import:legacy": "tsx scripts/import-legacy.mjs",
     "smoke": "tsx tests/smoke.ts",
     "ci": "npm run lint && npm run typecheck && npm test"
   },

@@ -49,7 +49,11 @@ Uploads return authenticated relative URLs. Verification proofs are private. Att
 
 ## Render deployment
 
-1. Push the project to your Git provider. In Render, create a Blueprint and select `backend/render.yaml` as its path. It creates a PostgreSQL database and a Node web service. Review the selected paid plans before applying.
+The Neon backend uses the `fledge` schema. Include `&schema=fledge` in the TLS connection URL stored in Render. The original `public` tables are a retained migration source. Ongoing application writes belong in `fledge`.
+
+For a fresh copy of the original 13-table legacy dataset, apply the Prisma migrations to an empty `fledge` schema, then run `npm run import:legacy` from this directory. This one-time command requires the source amounts to be integer paise. It locks the source tables against writes during the copy, checks every mapped row, rebuilds accepted connections and current evaluations, and refuses a populated target. Keep other writers paused until cutover. Password hashes are copied verbatim. Legacy demo placeholder passwords require a password reset through a configured mail provider.
+
+1. Push the project to your Git provider. In Render, create a Blueprint and select `backend/render.yaml` as its path. It creates a Node web service. Supply your Neon connection string as the secret `DATABASE_URL`. The start command applies the committed migrations, so use an empty schema or an existing schema managed by these migrations.
 2. Configure the service's public HTTPS URL, frontend origin, and integration secrets in Render. Enable your chosen provider modes using the keys guide. A deployed demo can use mock payments and AI. Use SMTP for real verification, and private S3/R2 for persistent uploads.
 3. The build command is `npm ci --include=dev && npx prisma generate && npm run build`. The start command is `npx prisma migrate deploy && node dist/server.js`.
 4. For a demo, configure admin credentials and run `npm run seed` once in the service shell. Verify `GET /health/ready` and import the Postman collection with the service URL. Register the Razorpay webhook before testing provider checkout.

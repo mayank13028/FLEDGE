@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import rateLimit from "express-rate-limit";
 import { env } from "../../config/env.js";
-import { db } from "../../lib/db.js";
+import { db, sqlTable } from "../../lib/db.js";
 import { clean, route, fail, subject } from "../../lib/http.js";
 import { authenticate } from "../../middleware/auth.js";
 import { issue, decode, digest } from "./tokens.js";
@@ -122,7 +122,7 @@ for (const [path, purpose] of [
         (purpose === "reset_password" || !user.is_verified)
       ) {
         const code = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT id FROM users WHERE id=${user.id} FOR UPDATE`;
+          await tx.$queryRaw`SELECT id FROM ${sqlTable("users")} WHERE id=${user.id} FOR UPDATE`;
           if (
             await tx.otp.count({
               where: {
@@ -155,7 +155,7 @@ for (const [path, purpose] of [
       const ok = await db.$transaction(async (tx) => {
         const [user] = await tx.$queryRaw<
           { id: number }[]
-        >`SELECT id FROM users WHERE email=${input.email} AND is_active FOR UPDATE`;
+        >`SELECT id FROM ${sqlTable("users")} WHERE email=${input.email} AND is_active FOR UPDATE`;
         if (!user) return false;
         const otp = await tx.otp.findFirst({
           where: {

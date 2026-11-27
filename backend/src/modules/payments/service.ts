@@ -1,6 +1,6 @@
 import type { Plan } from "@prisma/client";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { db } from "../../lib/db.js";
+import { db, sqlTable } from "../../lib/db.js";
 import { fail } from "../../lib/http.js";
 import { notify, emailNotice } from "../notifications/service.js";
 import { active } from "../startups/accessPolicy.js";
@@ -50,7 +50,7 @@ export async function settle(
     });
     if (!original) fail(404, "ORDER_NOT_FOUND", "Unknown order");
     const investorId = original.subscription.investor_id;
-    await tx.$queryRaw`SELECT id FROM investor_profiles WHERE id=${investorId} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM ${sqlTable("investor_profiles")} WHERE id=${investorId} FOR UPDATE`;
     const p = await tx.payment.findUniqueOrThrow({
       where: { id: original.id },
       include: { subscription: { include: { investor: true } } },

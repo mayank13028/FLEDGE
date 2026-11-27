@@ -1,6 +1,6 @@
-﻿import { tips } from "../modules/ai/optional.js";
+import { tips } from "../modules/ai/optional.js";
 import { randomUUID } from "node:crypto";
-import { db } from "../lib/db.js";
+import { db, sqlTable } from "../lib/db.js";
 import { logger } from "../lib/logger.js";
 import { env } from "../config/env.js";
 import { evaluate } from "../modules/ai/client.js";
@@ -18,7 +18,7 @@ export async function processJob() {
   );
   const [job] = await db.$queryRaw<
     { id: number; startup_id: number; attempts: number }[]
-  >`UPDATE ai_jobs SET status='running',attempts=attempts+1,lease_until=${lease} WHERE id=(SELECT id FROM ai_jobs WHERE (status='queued' AND run_after<=NOW()) OR (status='running' AND lease_until<=NOW()) ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING id,startup_id,attempts`;
+  >`UPDATE ${sqlTable("ai_jobs")} SET status='running',attempts=attempts+1,lease_until=${lease} WHERE id=(SELECT id FROM ${sqlTable("ai_jobs")} WHERE (status='queued' AND run_after<=NOW()) OR (status='running' AND lease_until<=NOW()) ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING id,startup_id,attempts`;
   if (!job) return false;
   try {
     const p = await db.founder.findUniqueOrThrow({
