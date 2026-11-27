@@ -272,7 +272,7 @@ async function seed() {
           });
       }
     },
-    { timeout: 60000 },
+    { timeout: 180000, maxWait: 20000 },
   );
   console.log("Admin:", admin.email, "(password from ADMIN_PASSWORD)");
   console.log(
