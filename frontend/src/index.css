@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+
+:root {
+  --primary: #005b8d;
+  --surface: #ffffff;
+  --border: #a2b0ad;
+  --text: #34454c;
+  --premium: #c5a56e;
+  --premium-bg: #12354e;
+  --premium-muted: #c2ae93;
+  --ai: #0093a5;
+  --ai-bg: #a5c8d1;
+  --risk: #c55347;
+  --success: #00b49b;
+  --pending: #a1a39a;
+}
+
+@theme {
+  --color-primary: var(--primary);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-premium: var(--premium);
+  --color-premium-bg: var(--premium-bg);
+  --color-premium-muted: var(--premium-muted);
+  --color-ai: var(--ai);
+  --color-ai-bg: var(--ai-bg);
+  --color-risk: var(--risk);
+  --color-success: var(--success);
+  --color-pending: var(--pending);
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Browser surface theming */
+::selection {
+  background-color: color-mix(in srgb, var(--primary) 20%, transparent);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Remove default focus ring (we use focus-visible only) */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Caret */
+input, textarea {
+  caret-color: var(--primary);
+}
+
+/* Scrollbar (Webkit) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 999px;
+}
+
+/* Toast entrance keyframe */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}

@@ -19,6 +19,9 @@ Layout: backend = /backend; ai-module = /ai-module; frontend = /frontend; API co
 - Frontend verify: `cd frontend && npm test` / `npm run build`
 
 ## Frontend (/frontend only)
+- No query strings except on contract list endpoints (never cache-bust).
+- No body on GET/DELETE or action POSTs (empty `{}` only where contract specifies it).
+- Send only fields defined in FRONTEND_CONTRACT.md; validate client-side before sending.
 - Read `FRONTEND_CONTRACT.md` before building any screen.
 - Palette is LOCKED as CSS vars: `--primary #005b8d`; `--surface #ffffff`; `--border #a2b0ad`; `--text #34454c`; `--premium #c5a56e`; `--premium-bg #12354e`; `--premium-muted #c2ae93`; `--ai #0093a5`; `--ai-bg #a5c8d1`; `--risk #c55347`; `--success #00b49b`; `--pending #a1a39a`. Never change, deal or add colors (skip taste `start.mjs`). Gold, green and grays are fills/borders/icons only, never text on white.
 - Tone: restrained fintech trust for an investor/government audience. No overdrive, delight, shaders or stock photos. Minimal motion.
