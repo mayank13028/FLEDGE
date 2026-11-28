@@ -39,6 +39,9 @@ const investorFields = {
   verification_status: true,
   proof_url: true,
   user_id: true,
+  contact_person: true,
+  interested_sectors: true,
+  preferred_stages: true,
 } as const;
 admin.get(
   ["/investors", "/investors/pending"],
@@ -74,8 +77,15 @@ for (const [action, state] of [
     route(async (req, res) => {
       const key = id.parse(req.params.id),
         uid = subject(res).id,
-        type = state === "approved" ? "investor_verified" : "investor_rejected",
-        message = "Your organisation verification has been " + state + ".";
+        type = state === "approved" ? "investor_verified" : "investor_rejected";
+      const reason =
+        state === "rejected"
+          ? z.object({ reason: clean(500).optional() }).strict().parse(req.body).reason
+          : undefined;
+      const message =
+        state === "rejected" && reason
+          ? `Your organisation verification has been rejected. Reason: ${reason}`
+          : "Your organisation verification has been " + state + ".";
       const row = await db.$transaction(async (tx) => {
         const i = await tx.investor.findUnique({ where: { id: key } });
         if (!i) fail(404, "NOT_FOUND", "Investor unavailable");
@@ -87,13 +97,52 @@ for (const [action, state] of [
           select: investorFields,
         });
         await notify(tx, i.user_id, type, message);
-        await audit(tx, uid, action, "investor", key);
+        await audit(tx, uid, action, "investor", key, reason ? { reason } : undefined);
         return updated;
       });
       await emailNotice(row.user_id, type, message);
       res.json(row);
     }),
   );
+admin.get(
+  "/investors/:id",
+  route(async (req, res) => {
+    const key = id.parse(req.params.id);
+    const investor = await db.investor.findUnique({
+      where: { id: key },
+      select: {
+        ...investorFields,
+        user: { select: { name: true, email: true, phone: true, is_verified: true, is_active: true, created_at: true } },
+      },
+    });
+    if (!investor) fail(404, "NOT_FOUND", "Investor unavailable");
+    res.json(investor);
+  }),
+);
+admin.get(
+  "/users/:id",
+  route(async (req, res) => {
+    const key = id.parse(req.params.id);
+    const user = await db.user.findUnique({
+      where: { id: key },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        is_verified: true,
+        is_active: true,
+        created_at: true,
+        last_login_at: true,
+        founder_user_id: { select: { id: true, company_name: true, status: true, completion_pct: true } },
+        investor_user_id: { select: { id: true, organisation_name: true, org_type: true, verification_status: true } },
+      },
+    });
+    if (!user) fail(404, "NOT_FOUND", "User unavailable");
+    res.json(user);
+  }),
+);
 admin.get(
   ["/startups", "/startups/flagged"],
   route(async (req, res) => {
@@ -308,6 +357,31 @@ reports.post(
       select: { id: true, status: true },
     });
     res.status(201).json(row);
+  }),
+);
+reports.get(
+  "/mine",
+  route(async (req, res) => {
+    const p = z.object(pageFields).strict().parse(req.query);
+    const uid = subject(res).id;
+    const where = { reporter_user_id: uid };
+    const [rows, total] = await db.$transaction([
+      db.report.findMany({
+        where,
+        ...paging(p),
+        orderBy: { id: "desc" },
+        select: {
+          id: true,
+          target_user_id: true,
+          target_startup_id: true,
+          reason: true,
+          status: true,
+          created_at: true,
+        },
+      }),
+      db.report.count({ where }),
+    ]);
+    res.json(paged(rows, total, p));
   }),
 );
 admin.post(

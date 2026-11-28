@@ -44,6 +44,15 @@ const save = route(async (req, res) => {
     }),
   );
 });
+investor.get(
+  "/profile",
+  route(async (_req, res) => {
+    const user_id = subject(res).id;
+    const profile = await db.investor.findUnique({ where: { user_id }, select: fields });
+    if (!profile) fail(404, "NOT_FOUND", "Create an investor profile first");
+    res.json(profile);
+  }),
+);
 investor.post("/profile", save);
 investor.put("/profile", save);
 investor.post(

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, sqlTable } from "../../lib/db.js";
-import { route, subject, id } from "../../lib/http.js";
+import { route, subject, id, fail } from "../../lib/http.js";
 import {
   accessible,
   live,
@@ -68,6 +68,12 @@ startups.get(
       return {
         ...(await ownProfile(p.user_id, tx)),
         category: category(p),
+        is_saved: !!(await tx.saved.count({ where: { investor_id: investor.id, startup_id: p.id } })),
+        interest_status: (await tx.interest.findFirst({
+          where: { investor_id: investor.id, startup_id: p.id },
+          orderBy: { id: "desc" },
+          select: { status: true },
+        }))?.status ?? null,
         ...(connection ? { contact: connection.startup.user } : {}),
       };
     });
@@ -98,5 +104,17 @@ startups.delete(
       where: { investor_id: i.id, startup_id: id.parse(req.params.id) },
     });
     res.json({ saved: false });
+  }),
+);
+startups.delete(
+  "/:id/interest",
+  route(async (req, res) => {
+    const i = await verifiedInvestor(subject(res).id);
+    const startupId = id.parse(req.params.id);
+    const deleted = await db.interest.deleteMany({
+      where: { investor_id: i.id, startup_id: startupId, status: "pending" },
+    });
+    if (!deleted.count) fail(404, "NOT_FOUND", "No pending interest to withdraw");
+    res.json({ withdrawn: true });
   }),
 );

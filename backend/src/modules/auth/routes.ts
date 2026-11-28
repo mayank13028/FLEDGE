@@ -340,3 +340,59 @@ auth.get(
     ),
   ),
 );
+auth.patch(
+  "/me",
+  authenticate,
+  route(async (req, res) => {
+    const data = z
+      .object({
+        name: clean(100).optional(),
+        phone: z
+          .string()
+          .regex(/^\+?[\d ()-]{7,20}$/)
+          .optional()
+          .nullable(),
+      })
+      .strict()
+      .parse(req.body);
+    res.json(
+      await db.user.update({
+        where: { id: subject(res).id },
+        data,
+        select: contact,
+      }),
+    );
+  }),
+);
+auth.post(
+  "/change-password",
+  authenticate,
+  route(async (req, res) => {
+    const { current_password, new_password } = z
+      .object({
+        current_password: z.string().max(200),
+        new_password: password,
+      })
+      .strict()
+      .parse(req.body);
+    const uid = subject(res).id;
+    await db.$transaction(async (tx) => {
+      const user = await tx.user.findUniqueOrThrow({ where: { id: uid } });
+      if (!(await bcrypt.compare(current_password, user.password_hash)))
+        fail(400, "INVALID_PASSWORD", "Current password is incorrect");
+      await tx.user.update({
+        where: { id: uid },
+        data: {
+          password_hash: await bcrypt.hash(new_password, env.BCRYPT_OR_ARGON_COST),
+          failures: 0,
+          locked_until: null,
+        },
+      });
+      await tx.refresh.updateMany({
+        where: { user_id: uid, revoked_at: null },
+        data: { revoked_at: new Date() },
+      });
+    });
+    res.json({ success: true });
+  }),
+);

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "../../lib/db.js";
 import { env } from "../../config/env.js";
-import { fail, route, subject } from "../../lib/http.js";
+import { fail, route, subject, pageFields, paging, paged } from "../../lib/http.js";
 import { settings } from "../ai/scoring.js";
 import { settle, signature } from "./service.js";
 import { verifiedInvestor, active } from "../startups/accessPolicy.js";
@@ -140,6 +140,35 @@ subscriptions.get(
       where: { user_id: subject(res).id },
     });
     res.json(await subStatus(i?.id ?? 0));
+  }),
+);
+subscriptions.get(
+  "/history",
+  route(async (req, res) => {
+    const p = z.object(pageFields).strict().parse(req.query);
+    const uid = subject(res).id;
+    const investor = await db.investor.findUnique({ where: { user_id: uid } });
+    if (!investor) return res.json(paged([], 0, p));
+    const where = { subscription: { investor_id: investor.id } };
+    const [rows, total] = await db.$transaction([
+      db.payment.findMany({
+        where,
+        ...paging(p),
+        orderBy: { id: "desc" },
+        select: {
+          id: true,
+          amount: true,
+          currency: true,
+          status: true,
+          gateway_order_id: true,
+          gateway_payment_id: true,
+          created_at: true,
+          subscription: { select: { plan: true, start_date: true, end_date: true } },
+        },
+      }),
+      db.payment.count({ where }),
+    ]);
+    res.json(paged(rows, total, p));
   }),
 );
 subscriptions.post(
