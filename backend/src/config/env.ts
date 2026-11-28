@@ -46,6 +46,8 @@ const config = z
     COOKIE_MODE: flag(false),
     OTP_TTL_MINUTES: integer(10),
     OTP_MAX_ATTEMPTS: integer(5),
+    DEMO_OTP_ENABLED: flag(false),
+    DEMO_OTP_CODE: z.string().regex(/^[0-9]{6}$/).default("123456"),
     BCRYPT_OR_ARGON_COST: integer(12, 12, 16),
     ADMIN_EMAIL: z.string().email().optional(),
     ADMIN_PASSWORD: z.string().optional(),

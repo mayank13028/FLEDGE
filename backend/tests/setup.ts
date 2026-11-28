@@ -11,4 +11,5 @@ Object.assign(process.env, {
   PAYMENT_MOCK: "true",
   STORAGE_PROVIDER: "local",
   COOKIE_MODE: "false",
+  DEMO_OTP_ENABLED: "false",
 });

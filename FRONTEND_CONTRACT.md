@@ -71,6 +71,7 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
 | :--- | :--- | :--- | :--- | :--- |
 | `POST` | `/auth/signup` | Public | `{ email, password, role: "founder"\|"investor", name, phone? }` | `201 { user: { id, name, email, phone, role, is_verified } }` |
 | `POST` | `/auth/verify` | Public | `{ email, otp }` (6 digits) | `{ success: true }` |
+| `GET` | `/auth/config` | Public | — | `{ demo_otp_enabled: boolean, demo_otp_code: string \| null }` |
 | `POST` | `/auth/resend-otp` | Public | `{ email }` | `{ message }` |
 | `POST` | `/auth/forgot-password` | Public | `{ email }` | `{ message }` |
 | `POST` | `/auth/reset-password` | Public | `{ email, otp, password }` | `{ success: true }` |

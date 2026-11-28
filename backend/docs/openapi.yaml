@@ -193,6 +193,30 @@
         }
       }
     },
+    "/auth/config": {
+      "get": {
+        "summary": "Read public demo verification settings",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The code is public only during hackathon demo mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["demo_otp_enabled", "demo_otp_code"],
+                  "properties": {
+                    "demo_otp_enabled": { "type": "boolean" },
+                    "demo_otp_code": { "type": "string", "nullable": true, "pattern": "^[0-9]{6}$" }
+                  }
+                },
+                "example": { "demo_otp_enabled": false, "demo_otp_code": null }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/verify": {
       "post": {
         "tags": [

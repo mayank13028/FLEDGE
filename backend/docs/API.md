@@ -96,6 +96,10 @@ Response example (201)
 }
 ```
 
+## GET `/auth/config`
+
+Public, uncached configuration. Returns `{"demo_otp_enabled":false,"demo_otp_code":null}` by default. With hackathon demo mode enabled, the second field contains the configured six-digit string. Demo verification requires a current unused OTP and applies only to eligible unverified accounts. Signup and resend skip verification email delivery. Password resets still use emailed codes.
+
 ## POST `/auth/verify`
 
 Verify email using the most recent code. Public endpoint.

@@ -7,6 +7,12 @@ import { db } from "./lib/db.js";
 import { logger } from "./lib/logger.js";
 import { app } from "./app.js";
 
+if (env.DEMO_OTP_ENABLED) {
+  logger.warn(
+    "DEMO OTP MODE IS ON: fixed verification code accepted. Do not use with real users.",
+  );
+}
+
 for (let attempt = 1; ; attempt++) {
   try {
     await db.$connect();

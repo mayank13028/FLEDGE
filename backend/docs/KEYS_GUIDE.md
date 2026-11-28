@@ -2,6 +2,8 @@
 
 ## Local demo
 
+Hackathon email verification can run without SMTP. Set `DEMO_OTP_ENABLED=true` and optionally set `DEMO_OTP_CODE` to exactly six digits (default `123456`). The verification page reads the publicly available code from `GET /auth/config`. Password resets still require email delivery. Keep the flag disabled for real users.
+
 Copy `.env.example` to `.env`. Set a PostgreSQL URL and generate separate access and refresh secrets. Run this command twice and keep the output private.
 
 ```sh

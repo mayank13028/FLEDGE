@@ -11,6 +11,7 @@ import { clean, route, fail, subject } from "../../lib/http.js";
 import { authenticate } from "../../middleware/auth.js";
 import { issue, decode, digest } from "./tokens.js";
 import { deliver } from "../../lib/mail.js";
+import { logger } from "../../lib/logger.js";
 export const auth = Router();
 const email = z.string().trim().email().max(254).toLowerCase();
 const password = z
@@ -47,18 +48,43 @@ const loginLimit = rateLimit({
       .toLowerCase(),
   message: { error: { code: "RATE_LIMIT", message: "Try later", details: [] } },
 });
-const notifyCode = (to: string, purpose: Purpose, code: string) =>
+const notifyCode = (to: string, purpose: Purpose, code: string) => {
+  if (env.DEMO_OTP_ENABLED && purpose === "verify_email") {
+    logger.info("demo OTP mode: email skipped");
+    return;
+  }
   deliver(
     to,
     purpose === "verify_email" ? "email_verification" : "password_reset",
     "Your code is " + code,
   );
+};
+const legacySeedEmails = new Set([
+  "admin@fundlink.test",
+  "ananya@agrisense.test",
+  "rohan@paybridge.test",
+  "sneha@eduspark.test",
+  "imran@greencart.test",
+  "vikram@orchidventures.test",
+  "meera@himalayaangels.test",
+  "arjun@nexuscorp.test",
+]);
+
+auth.get("/config", (_req, res) => {
+  res.set("Cache-Control", "no-store").json({
+    demo_otp_enabled: env.DEMO_OTP_ENABLED,
+    demo_otp_code: env.DEMO_OTP_ENABLED ? env.DEMO_OTP_CODE : null,
+  });
+});
 async function newCode(
   tx: Prisma.TransactionClient,
   uid: number,
   purpose: Purpose,
 ) {
-  const code = String(randomInt(0, 1000000)).padStart(6, "0");
+  // Reserve the public demo code so a generated OTP cannot collide with it.
+  const reserved = Number(env.DEMO_OTP_CODE);
+  const draw = randomInt(0, 999999);
+  const code = String(draw + Number(draw >= reserved)).padStart(6, "0");
   await tx.otp.updateMany({
     where: { user_id: uid, purpose, consumed_at: null },
     data: { consumed_at: new Date() },
@@ -154,8 +180,8 @@ for (const [path, purpose] of [
       ).parse(req.body);
       const ok = await db.$transaction(async (tx) => {
         const [user] = await tx.$queryRaw<
-          { id: number }[]
-        >`SELECT id FROM ${sqlTable("users")} WHERE email=${input.email} AND is_active FOR UPDATE`;
+          { id: number; role: string; is_verified: boolean }[]
+        >`SELECT id, role::text AS role, is_verified FROM ${sqlTable("users")} WHERE email=${input.email} AND is_active FOR UPDATE`;
         if (!user) return false;
         const otp = await tx.otp.findFirst({
           where: {
@@ -168,12 +194,20 @@ for (const [path, purpose] of [
           orderBy: { id: "desc" },
         });
         if (!otp) return false;
-        if (
-          !timingSafeEqual(
-            Buffer.from(otp.code_hash),
-            Buffer.from(otpHash(user.id, purpose, input.otp)),
-          )
-        ) {
+        const validCode =
+          input.otp === env.DEMO_OTP_CODE
+            ? env.DEMO_OTP_ENABLED &&
+              purpose === "verify_email" &&
+              !user.is_verified &&
+              user.role !== "admin" &&
+              input.email !== env.ADMIN_EMAIL?.toLowerCase() &&
+              !/^(founder|investor)\d+@fledge\.example$/.test(input.email) &&
+              !legacySeedEmails.has(input.email)
+            : timingSafeEqual(
+                Buffer.from(otp.code_hash),
+                Buffer.from(otpHash(user.id, purpose, input.otp)),
+              );
+        if (!validCode) {
           await tx.otp.update({
             where: { id: otp.id },
             data: { attempts: { increment: 1 } },
@@ -383,7 +417,10 @@ auth.post(
       await tx.user.update({
         where: { id: uid },
         data: {
-          password_hash: await bcrypt.hash(new_password, env.BCRYPT_OR_ARGON_COST),
+          password_hash: await bcrypt.hash(
+            new_password,
+            env.BCRYPT_OR_ARGON_COST,
+          ),
           failures: 0,
           locked_until: null,
         },

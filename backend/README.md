@@ -24,6 +24,8 @@ Alternatively run `docker compose up --build` to run both services. The API list
 
 ## Verify
 
+For hackathon demos only, set `DEMO_OTP_ENABLED=true` on the backend and optionally set `DEMO_OTP_CODE` to exactly six digits (default `123456`). Eligible unverified accounts can use the public demo code with a current verification challenge. Verification email delivery is skipped. Password resets still use emailed codes. Leave the flag off for real users.
+
 Point `DATABASE_URL` to a **separate** PostgreSQL database with a name ending in `_test` and set `NODE_ENV=test`. Use all mock flags and local storage. The tests create synthetic records.
 
 ```sh

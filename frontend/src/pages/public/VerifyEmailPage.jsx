@@ -18,6 +18,17 @@ export default function VerifyEmailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(initialEmail ? 60 : 0);
+  const [demoCode, setDemoCode] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    void api.get("/auth/config").then(({ data }) => {
+      if (active && data?.demo_otp_enabled && /^[0-9]{6}$/.test(data.demo_otp_code)) {
+        setDemoCode(data.demo_otp_code);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -93,7 +104,7 @@ export default function VerifyEmailPage() {
     }
 
     setCooldown(60);
-    toast("Verification code sent.", "success");
+    toast(demoCode ? "Verification code renewed." : "Verification code sent.", "success");
   }
 
   return (
@@ -104,7 +115,9 @@ export default function VerifyEmailPage() {
         </div>
         <h1 className="text-xl font-semibold text-text">Verify your email</h1>
         <p className="mt-1 text-sm text-text-muted">
-          Enter the 6-digit verification code sent to your email address.
+          {demoCode
+            ? "Enter the 6-digit verification code shown below."
+            : "Enter the 6-digit verification code sent to your email address."}
         </p>
 
         {formError && (
@@ -130,7 +143,7 @@ export default function VerifyEmailPage() {
 
           <Field
             label="6-digit code"
-            hint="Expires in 10 minutes"
+            hint={demoCode ? `Demo mode: use code ${demoCode}` : "Expires in 10 minutes"}
             error={fieldErrors.otp}
             required
           >
@@ -142,7 +155,6 @@ export default function VerifyEmailPage() {
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              placeholder="123456"
               className="tabular-nums tracking-widest"
             />
           </Field>
