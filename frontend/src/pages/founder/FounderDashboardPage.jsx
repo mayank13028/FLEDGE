@@ -52,11 +52,13 @@ function getNextStep(status, completionPct) {
       tone: "border-risk-text/30 bg-risk-tint/50",
     };
   }
-  if (completionPct >= 100) {
+  if (completionPct >= 96) {
     return {
       title: "Ready for AI Review",
       description:
-        "Your profile is 100% complete. Submit it for AI evaluation to go live in the investor directory.",
+        completionPct < 100
+          ? "All required fields are complete (96%). You can submit now, or optionally add a pitch video link for +4%."
+          : "Your profile is 100% complete. Submit it for AI evaluation to go live in the investor directory.",
       ctaLabel: "Go to AI Evaluation",
       to: "/founder/ai-evaluation",
       tone: "border-ink/25 bg-ai-bg/50",
@@ -64,7 +66,7 @@ function getNextStep(status, completionPct) {
   }
   return {
     title: "Finish your startup profile",
-    description: `Your profile is ${Math.round(completionPct)}% complete. Reach 100% to submit for AI review.`,
+    description: `Your profile is ${Math.round(completionPct)}% complete. Complete all required fields (96% without pitch video) to submit for AI review.`,
     ctaLabel: "Continue Profile Builder",
     to: "/founder/profile",
     tone: "border-border bg-surface-muted",

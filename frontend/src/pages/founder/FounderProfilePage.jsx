@@ -58,7 +58,7 @@ const WEIGHTED_FIELDS = [
   { key: "roadmap_1y", label: "1-year roadmap", weight: 6, section: "roadmap" },
   { key: "roadmap_3y", label: "3-year roadmap", weight: 6, section: "roadmap" },
   { key: "growth_plan", label: "Growth plan", weight: 6, section: "roadmap" },
-  { key: "video_url", label: "Pitch video", weight: 4, section: "files" },
+  { key: "video_url", label: "Pitch video", weight: 4, section: "files", optional: true },
 ];
 
 const UPLOAD_RULES = {
@@ -92,11 +92,11 @@ const UPLOAD_RULES = {
     field: "financials_url",
   },
   video: {
-    label: "Pitch Video",
+    label: "Pitch Video File",
     accept: ".mp4,.webm,video/mp4,video/webm",
     mimes: ["video/mp4", "video/webm"],
     maxMb: 200,
-    hint: "MP4 or WebM · Max 200 MB (or paste an https:// URL below)",
+    hint: "MP4 or WebM, up to 200 MB",
     field: "video_url",
   },
 };
@@ -350,6 +350,24 @@ function validateAndBuildPayload(form) {
   return { errors, payload };
 }
 
+function formatUploadError(err, rule) {
+  if (!err) return "Upload failed. Please try again.";
+  if (err.code === "ABORTED") return "Upload cancelled.";
+  if (err.code === "RATE_LIMIT") {
+    return "Upload rate limit reached (8 per minute). Please wait a minute and try again.";
+  }
+  if (err.code === "FILE_TOO_LARGE" || err.code === "HTTP_413") {
+    return `File is too large. Maximum size is ${rule.maxMb} MB.`;
+  }
+  if (err.code === "INVALID_FILE") {
+    return `${err.message || "Unsupported file content."} (${rule.hint})`;
+  }
+  if (err.code === "NETWORK_ERROR") {
+    return "Network error or upload timed out. Check your connection and try again.";
+  }
+  return err.message || "Upload failed. Please try again.";
+}
+
 function FileUploadControl({
   kind,
   value,
@@ -357,13 +375,22 @@ function FileUploadControl({
   onUploaded,
   onRemoved,
   toast,
+  titleOverride,
+  hintOverride,
 }) {
   const inputRef = useRef(null);
+  const abortRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
   const rule = UPLOAD_RULES[kind];
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   async function handleFileSelect(e) {
     const file = e.target.files?.[0];
@@ -373,14 +400,14 @@ function FileUploadControl({
 
     const maxBytes = rule.maxMb * 1048576;
     if (file.size > maxBytes) {
-      setError(`File exceeds ${rule.maxMb} MB limit.`);
+      setError(`File is too large (${(file.size / 1048576).toFixed(1)} MB). Maximum is ${rule.maxMb} MB.`);
       return;
     }
     // Check MIME when browser provides one (CSV on Windows can be empty or application/vnd.ms-excel)
     const isCsv =
       kind === "financials" && file.name.toLowerCase().endsWith(".csv");
     if (file.type && !rule.mimes.includes(file.type) && !isCsv) {
-      setError(`Unsupported file type (${file.type}). ${rule.hint}`);
+      setError(`Unsupported file type (${file.type}). ${rule.hint}.`);
       return;
     }
 
@@ -388,23 +415,29 @@ function FileUploadControl({
     fd.append("kind", kind);
     fd.append("file", file);
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     setUploading(true);
-    const res = await api.upload("/files/upload", fd);
+    const res = await api.upload("/files/upload", fd, { signal: controller.signal });
+    abortRef.current = null;
     setUploading(false);
 
     if (res.error) {
-      if (res.error.code === "RATE_LIMIT") {
-        setError("Upload rate limit reached (8/min). Please wait a minute.");
-      } else {
-        setError(res.error.message || "Upload failed.");
+      const msg = formatUploadError(res.error, rule);
+      setError(msg);
+      if (res.error.code !== "ABORTED") {
+        toast(msg, "error");
       }
-      toast(res.error.message || "Upload failed.", "error");
       return;
     }
 
     setFileName(file.name);
     onUploaded(res.data.url);
     toast(`${rule.label} uploaded. Save profile to persist.`, "success");
+  }
+
+  function handleCancelUpload() {
+    abortRef.current?.abort();
   }
 
   async function handleRemove() {
@@ -424,12 +457,14 @@ function FileUploadControl({
     onRemoved();
   }
 
+  const showFileBadge = Boolean(value && (kind !== "video" || /^\/files\/[1-9]\d*$/.test(value)));
+
   return (
     <div className="rounded-xl border border-border p-4 flex flex-col gap-3 bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-text">{rule.label}</p>
-          <p className="text-xs text-text-muted">{rule.hint}</p>
+          <p className="text-sm font-medium text-text">{titleOverride || rule.label}</p>
+          <p className="text-xs text-text-muted">{hintOverride || rule.hint}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -441,23 +476,33 @@ function FileUploadControl({
             onChange={handleFileSelect}
             className="sr-only"
           />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled || removing}
-            loading={uploading}
-            onClick={() => inputRef.current?.click()}
-          >
-            <Upload size={14} aria-hidden="true" />
-            {value ? "Replace" : "Upload"}
-          </Button>
-          {value && (
+          {uploading ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleCancelUpload}
+            >
+              Cancel
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={disabled || removing}
+              onClick={() => inputRef.current?.click()}
+            >
+              <Upload size={14} aria-hidden="true" />
+              {showFileBadge ? "Replace" : "Upload"}
+            </Button>
+          )}
+          {showFileBadge && !uploading && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              disabled={disabled || uploading}
+              disabled={disabled}
               loading={removing}
               onClick={handleRemove}
             >
@@ -468,7 +513,13 @@ function FileUploadControl({
         </div>
       </div>
 
-      {value && (
+      {uploading && (
+        <p role="status" aria-live="polite" className="text-xs text-primary font-medium">
+          Uploading {rule.label.toLowerCase()}… You can keep editing or cancel.
+        </p>
+      )}
+
+      {showFileBadge && (
         <div className="flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2 text-xs text-text border border-border-soft">
           <FileText size={14} className="text-primary shrink-0" aria-hidden="true" />
           <span className="truncate font-medium">
@@ -527,7 +578,8 @@ export default function FounderProfilePage() {
     status === "live" ||
     status === "needs_improvement";
 
-  const missingWeighted = WEIGHTED_FIELDS.filter((f) => {
+  const missingRequired = WEIGHTED_FIELDS.filter((f) => {
+    if (f.optional) return false;
     if (f.key === "shareholding") {
       const arr = profile?.shareholding;
       return !Array.isArray(arr) || arr.length === 0;
@@ -535,6 +587,8 @@ export default function FounderProfilePage() {
     const v = profile?.[f.key];
     return v == null || v === "";
   });
+  const hasSavedVideo = Boolean(profile?.video_url);
+  const canSubmit = !isLocked && !dirty && Boolean(profile) && missingRequired.length === 0;
 
   const saveMutation = useMutation({
     mutationFn: async (payload) => {
@@ -666,7 +720,7 @@ export default function FounderProfilePage() {
             <StatusBadge status={status} />
           </div>
           <p className="text-sm text-text-muted">
-            Complete all 20 weighted fields (100%) to submit for AI review.
+            Complete all 19 required fields (96%) to submit for AI review; pitch video is optional (+4%).
           </p>
         </div>
 
@@ -683,7 +737,7 @@ export default function FounderProfilePage() {
           <Button
             type="button"
             variant="cta"
-            disabled={isLocked || serverCompletion < 100 || dirty}
+            disabled={!canSubmit}
             onClick={() => setSubmitModalOpen(true)}
           >
             Submit for AI Review
@@ -731,12 +785,12 @@ export default function FounderProfilePage() {
         </div>
       )}
 
-      {/* Server completion meter + missing weighted fields */}
+      {/* Server completion meter + missing required fields */}
       <Card className="p-5 flex flex-col gap-4">
         <ProgressBar
           value={serverCompletion}
           label="Server-verified profile completion"
-          tone={serverCompletion === 100 ? "success" : "primary"}
+          tone={missingRequired.length === 0 && hasProfile ? "success" : "primary"}
         />
         {dirty && (
           <p className="text-xs text-text-muted">
@@ -744,13 +798,13 @@ export default function FounderProfilePage() {
             enable submission.
           </p>
         )}
-        {missingWeighted.length > 0 ? (
+        {missingRequired.length > 0 ? (
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium text-text-muted">
-              Missing weighted fields (click to jump):
+              Missing required fields (click to jump):
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {missingWeighted.map((f) => (
+              {missingRequired.map((f) => (
                 <button
                   key={f.key}
                   type="button"
@@ -765,9 +819,26 @@ export default function FounderProfilePage() {
         ) : (
           <div className="flex items-center gap-2 text-xs font-medium text-success-text">
             <CheckCircle2 size={15} aria-hidden="true" />
-            All 20 weighted fields are saved.
+            All 19 required fields are saved. Ready to submit for AI review.
           </div>
         )}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-soft pt-3 text-xs text-text-muted">
+          <span>
+            Pitch video:{" "}
+            <strong className="font-medium text-text">
+              {hasSavedVideo ? "Added (+4% completion)" : "Optional, +4% completion"}
+            </strong>
+          </span>
+          {!hasSavedVideo && (
+            <button
+              type="button"
+              onClick={() => jumpToSection("files")}
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Add pitch video
+            </button>
+          )}
+        </div>
       </Card>
 
       {/* Section navigation */}
@@ -1258,11 +1329,44 @@ export default function FounderProfilePage() {
         </Card>
 
         {/* Files */}
-        <Card id="section-files" className="p-6 flex flex-col gap-4 scroll-mt-6">
-          <h2 className="text-base font-semibold text-text">
-            Files &amp; Pitch Video
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card id="section-files" className="p-6 flex flex-col gap-5 scroll-mt-6">
+          <div>
+            <h2 className="text-base font-semibold text-text">
+              Files &amp; Pitch Video
+            </h2>
+            <p className="text-xs text-text-muted mt-0.5">
+              Upload supporting documents, and optionally add a pitch video for +4% completion.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-surface-muted/40 p-4 flex flex-col gap-4">
+            <Field
+              label="Pitch video link (recommended)"
+              hint="Paste an https:// link from YouTube, Google Drive, or Loom. Optional (+4% completion)."
+              error={fieldErrors.video_url}
+            >
+              <Input
+                type="url"
+                disabled={isLocked}
+                value={form.video_url}
+                onChange={(e) => updateField("video_url", e.target.value)}
+                placeholder="https://youtube.com/... or https://loom.com/..."
+              />
+            </Field>
+
+            <FileUploadControl
+              kind="video"
+              titleOverride="Upload a file instead (mp4 or webm, up to 200 MB)"
+              hintOverride="Use this if you prefer uploading a video file directly instead of pasting a link."
+              value={form.video_url}
+              disabled={isLocked}
+              toast={toast}
+              onUploaded={(url) => updateField("video_url", url)}
+              onRemoved={() => updateField("video_url", "")}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <FileUploadControl
               kind="logo"
               value={form.logo_url}
@@ -1287,28 +1391,7 @@ export default function FounderProfilePage() {
               onUploaded={(url) => updateField("financials_url", url)}
               onRemoved={() => updateField("financials_url", "")}
             />
-            <FileUploadControl
-              kind="video"
-              value={form.video_url}
-              disabled={isLocked}
-              toast={toast}
-              onUploaded={(url) => updateField("video_url", url)}
-              onRemoved={() => updateField("video_url", "")}
-            />
           </div>
-          <Field
-            label="Or External Pitch Video URL"
-            required
-            hint="If not uploading a video file above, paste an https:// video link"
-            error={fieldErrors.video_url}
-          >
-            <Input
-              disabled={isLocked}
-              value={form.video_url}
-              onChange={(e) => updateField("video_url", e.target.value)}
-              placeholder="https://... or /files/..."
-            />
-          </Field>
         </Card>
 
         {/* Bottom Save / Submit bar */}
@@ -1324,7 +1407,7 @@ export default function FounderProfilePage() {
           <Button
             type="button"
             variant="cta"
-            disabled={isLocked || serverCompletion < 100 || dirty}
+            disabled={!canSubmit}
             onClick={() => setSubmitModalOpen(true)}
           >
             Submit for AI Review

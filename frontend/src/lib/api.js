@@ -126,7 +126,14 @@ async function request(path, options = {}, retried = false) {
       credentials: COOKIE_MODE ? "include" : "same-origin",
       body: finalBody,
     });
-  } catch {
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      return {
+        data: null,
+        meta: null,
+        error: { code: "ABORTED", message: "Request cancelled.", details: [] },
+      };
+    }
     return normalizeError(null, 0);
   }
 
@@ -165,5 +172,5 @@ export const api = {
   put:    (path, body)  => request(path, { method: "PUT",  body }),
   patch:  (path, body)  => request(path, { method: "PATCH", body }),
   delete: (path)        => request(path, { method: "DELETE" }),
-  upload: (path, fd)    => request(path, { method: "POST", body: fd, isForm: true }),
+  upload: (path, fd, opts = {}) => request(path, { method: "POST", body: fd, isForm: true, ...opts }),
 };

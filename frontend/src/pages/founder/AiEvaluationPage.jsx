@@ -119,6 +119,11 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
   const missingFields = Array.isArray(evaluation.missing_fields)
     ? evaluation.missing_fields
     : [];
+  const requiredMissingFields = missingFields.filter((f) => f !== "video_url");
+  const videoOptionalMissing = missingFields.includes("video_url");
+  const allTips = videoOptionalMissing
+    ? [...tips, "Optional: Add a pitch video link in your profile (+4% completion) to give investors more context."]
+    : tips;
   const completenessPct = Math.round(
     Math.min(1, Math.max(0, Number(evaluation.data_completeness ?? 0))) * 100
   );
@@ -234,9 +239,9 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
       )}
 
       {/* Improvement tips & Missing fields */}
-      {(tips.length > 0 || missingFields.length > 0) && (
+      {(allTips.length > 0 || requiredMissingFields.length > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {tips.length > 0 && (
+          {allTips.length > 0 && (
             <Card className="p-5">
               <div className="flex items-center gap-2 mb-3 text-primary">
                 <Lightbulb size={18} aria-hidden="true" />
@@ -245,7 +250,7 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
                 </h2>
               </div>
               <ul className="flex flex-col gap-2 text-sm text-text">
-                {tips.map((tip, idx) => (
+                {allTips.map((tip, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span
                       className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0"
@@ -258,7 +263,7 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
             </Card>
           )}
 
-          {missingFields.length > 0 && (
+          {requiredMissingFields.length > 0 && (
             <Card className="p-5 border-risk-text/30">
               <h2 className="text-sm font-semibold text-text mb-2">
                 Missing or Incomplete Fields
@@ -267,7 +272,7 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
                 Update these sections in your profile builder before re-submitting.
               </p>
               <div className="flex flex-wrap gap-2">
-                {missingFields.map((field) => (
+                {requiredMissingFields.map((field) => (
                   <Link
                     key={field}
                     to="/founder/profile"
@@ -479,7 +484,7 @@ export default function AiEvaluationPage() {
 
   const completionPct = Math.round(profile?.completion_pct ?? 0);
   const isUnderReview = status === "under_review";
-  const canSubmit = completionPct === 100 && !isUnderReview;
+  const canSubmit = completionPct >= 96 && !isUnderReview;
   const hasPriorResult = Boolean(profile?.ai_evaluation) || status === "live" || status === "needs_improvement";
 
   const historyItems = historyQuery.data?.items ?? [];
@@ -538,15 +543,14 @@ export default function AiEvaluationPage() {
       )}
 
       {/* Submit preconditions / errors */}
-      {!isUnderReview && completionPct < 100 && (
+      {!isUnderReview && completionPct < 96 && (
         <Card className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface-muted">
           <div className="flex-1">
             <p className="text-sm font-medium text-text">
-              Profile completion must be 100% before submitting for AI review.
+              Complete all required profile fields (96%) before submitting for AI review.
             </p>
             <p className="text-xs text-text-muted mt-0.5">
-              Currently at {completionPct}%. Complete the remaining fields in the
-              profile builder.
+              Currently at {completionPct}%. Pitch video is optional (+4%).
             </p>
           </div>
           <Link
@@ -643,9 +647,9 @@ export default function AiEvaluationPage() {
             <EmptyState
               title="No active evaluation"
               description={
-                completionPct === 100
+                completionPct >= 96
                   ? "Your profile is ready. Click Submit for AI Review to run an evaluation."
-                  : "Complete your startup profile to 100% and submit for AI Review."
+                  : "Complete all required profile fields and submit for AI Review."
               }
             />
           </Card>
