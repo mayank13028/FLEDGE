@@ -2,7 +2,7 @@ services:
   - type: web
     name: fledge-api
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
     rootDir: backend
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build
     startCommand: npx prisma migrate deploy && node dist/server.js
