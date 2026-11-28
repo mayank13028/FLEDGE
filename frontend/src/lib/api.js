@@ -51,7 +51,9 @@ function normalizeError(body, status) {
     meta: null,
     error: body?.error ?? {
       code: status ? `HTTP_${status}` : "NETWORK_ERROR",
-      message: "Request failed",
+      message: status
+        ? `The server returned HTTP ${status}. Please try again.`
+        : "Could not reach the FLEDGE API. Please try again in a moment.",
       details: [],
     },
   };
