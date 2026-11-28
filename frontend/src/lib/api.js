@@ -7,6 +7,7 @@ const REFRESH_KEY = "fledge_refresh_token";
 let refreshPromise = null;
 let onAuthExpired = null;
 let onInvestorNotVerified = null;
+let onEmailNotVerified = null;
 
 export function setAuthExpiredHandler(handler) {
   onAuthExpired = handler;
@@ -14,6 +15,10 @@ export function setAuthExpiredHandler(handler) {
 
 export function setInvestorNotVerifiedHandler(handler) {
   onInvestorNotVerified = handler;
+}
+
+export function setEmailNotVerifiedHandler(handler) {
+  onEmailNotVerified = handler;
 }
 
 export function getTokens() {
@@ -136,6 +141,9 @@ async function request(path, options = {}, retried = false) {
     : null;
 
   if (!res.ok) {
+    if (res.status === 403 && parsed?.error?.code === "EMAIL_NOT_VERIFIED" && onEmailNotVerified) {
+      onEmailNotVerified(parsed.error);
+    }
     if (
       res.status === 403 &&
       parsed?.error?.code === "INVESTOR_NOT_VERIFIED" &&

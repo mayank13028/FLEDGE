@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth, roleHome } from "../../context/AuthContext";
 import { Button, Card, Field, Input } from "../../components/ui";
@@ -20,8 +20,16 @@ function mapFieldErrors(error) {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionExpired, clearSessionExpired } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const expiredNotice = Boolean(location.state?.sessionExpired || sessionExpired);
+
+  useEffect(() => {
+    return () => {
+      clearSessionExpired();
+    };
+  }, [clearSessionExpired]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,6 +96,15 @@ export default function LoginPage() {
         <p className="mt-1 text-sm text-text-muted">
           Enter your account email and password.
         </p>
+
+        {expiredNotice && (
+          <div
+            role="status"
+            className="mt-4 rounded-md border border-border bg-primary-tint px-3.5 py-2.5 text-sm text-text"
+          >
+            Your session expired. Please sign in again.
+          </div>
+        )}
 
         {formError && (
           <div

@@ -4,9 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import { Button, Card, EmptyState, Skeleton, useToast } from "../../components/ui";
+import { ReportModal } from "../../components/domain";
 
 export default function InvestorConnectionsPage() {
   const [page, setPage] = useState(1);
+  const [reportTarget, setReportTarget] = useState(null);
   const { toast } = useToast();
 
   const connectionsQuery = useQuery({
@@ -79,9 +81,18 @@ export default function InvestorConnectionsPage() {
                     >
                       Startup #{startup_id}
                     </Link>
-                    <span className="text-xs text-text-muted">
-                      Connected {formatDate(created_at)}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-text-muted">
+                        Connected {formatDate(created_at)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setReportTarget(startup_id)}
+                        className="text-xs text-text-muted hover:text-risk-text underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                      >
+                        Report
+                      </button>
+                    </div>
                   </div>
 
                   {contact ? (
@@ -141,6 +152,13 @@ export default function InvestorConnectionsPage() {
           )}
         </>
       )}
+
+      <ReportModal
+        open={reportTarget != null}
+        onClose={() => setReportTarget(null)}
+        targetStartupId={reportTarget}
+        targetLabel={reportTarget ? `Startup #${reportTarget}` : undefined}
+      />
     </main>
   );
 }

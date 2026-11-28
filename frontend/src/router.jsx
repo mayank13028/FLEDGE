@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { PageSkeleton } from "./components/PageSkeleton";
 import { GuestOnly, RequireApprovedInvestor, RequireAuth, RequireRole } from "./components/RouteGuards";
+import { useAuth } from "./context/AuthContext";
 import PublicLayout from "./layouts/PublicLayout";
 import FounderLayout from "./layouts/FounderLayout";
 import InvestorLayout from "./layouts/InvestorLayout";
@@ -11,6 +12,14 @@ const wrap = (mod) => (
   <Suspense fallback={<PageSkeleton />}>{mod}</Suspense>
 );
 
+function RoleLayout() {
+  const { user } = useAuth();
+  if (user?.role === "founder") return <FounderLayout />;
+  if (user?.role === "investor") return <InvestorLayout />;
+  if (user?.role === "admin") return <AdminLayout />;
+  return <PublicLayout />;
+}
+
 // Public / auth pages
 const LandingPage           = lazy(() => import("./pages/public/LandingPage"));
 const LoginPage             = lazy(() => import("./pages/public/LoginPage"));
@@ -18,9 +27,11 @@ const SignupPage             = lazy(() => import("./pages/public/SignupPage"));
 const VerifyEmailPage       = lazy(() => import("./pages/public/VerifyEmailPage"));
 const ForgotPasswordPage    = lazy(() => import("./pages/public/ForgotPasswordPage"));
 const ResetPasswordPage     = lazy(() => import("./pages/public/ResetPasswordPage"));
+const NotFoundPage          = lazy(() => import("./pages/public/NotFoundPage"));
 
 // Shared
 const NotificationsPage     = lazy(() => import("./pages/shared/NotificationsPage"));
+const SettingsPage          = lazy(() => import("./pages/shared/SettingsPage"));
 
 // Founder
 const FounderDashboardPage   = lazy(() => import("./pages/founder/FounderDashboardPage"));
@@ -59,11 +70,15 @@ export const router = createBrowserRouter([
       { path: "verify-email",    element: <GuestOnly>{wrap(<VerifyEmailPage />)}</GuestOnly> },
       { path: "forgot-password", element: <GuestOnly>{wrap(<ForgotPasswordPage />)}</GuestOnly> },
       { path: "reset-password",  element: <GuestOnly>{wrap(<ResetPasswordPage />)}</GuestOnly> },
+      { path: "*",               element: wrap(<NotFoundPage />) },
     ],
   },
   {
-    path: "/notifications",
-    element: <RequireAuth>{wrap(<NotificationsPage />)}</RequireAuth>,
+    element: <RequireAuth><RoleLayout /></RequireAuth>,
+    children: [
+      { path: "/notifications", element: wrap(<NotificationsPage />) },
+      { path: "/settings",      element: wrap(<SettingsPage />) },
+    ],
   },
   {
     path: "/founder",
@@ -117,5 +132,4 @@ export const router = createBrowserRouter([
       { path: "settings",      element: wrap(<AdminSettingsPage />) },
     ],
   },
-  { path: "*", element: <Navigate to="/" replace /> },
 ]);

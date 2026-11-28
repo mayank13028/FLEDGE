@@ -37,6 +37,7 @@ import {
 import {
   CategoryBadge,
   LockedOverlay,
+  ReportModal,
   StatusBadge,
 } from "../../components/domain";
 
@@ -214,6 +215,7 @@ export default function StartupDetailPage() {
   const queryClient = useQueryClient();
 
   const [interestModalOpen, setInterestModalOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
   const [interestMessage, setInterestMessage] = useState("");
   const [interestFormError, setInterestFormError] = useState("");
   const [loadingFileKey, setLoadingFileKey] = useState(null);
@@ -557,14 +559,23 @@ export default function StartupDetailPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-24 sm:pb-10 flex flex-col gap-6">
-      {/* Back link */}
-      <Link
-        to="/startups"
-        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline w-fit"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Back to discovery
-      </Link>
+      {/* Back link + Report */}
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          to="/startups"
+          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline w-fit"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to discovery
+        </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setReportModalOpen(true)}
+        >
+          Report startup
+        </Button>
+      </div>
 
       {/* Header card */}
       <Card
@@ -952,6 +963,13 @@ export default function StartupDetailPage() {
           )}
         </div>
       </Modal>
+
+      <ReportModal
+        open={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        targetStartupId={s.id}
+        targetLabel={s.company_name || `Startup #${s.id}`}
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   clearTokens,
   getTokens,
   setAuthExpiredHandler,
+  setEmailNotVerifiedHandler,
   setTokens,
 } from "../lib/api";
 
@@ -19,6 +20,7 @@ export function roleHome(role) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const loadUser = useCallback(async () => {
     const { access } = getTokens();
@@ -40,13 +42,28 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    setAuthExpiredHandler(() => setUser(null));
+    setAuthExpiredHandler(() => {
+      setSessionExpired(true);
+      setUser(null);
+    });
+    setEmailNotVerifiedHandler(() => {
+      setUser((prev) => (prev ? { ...prev, is_verified: false } : null));
+    });
     loadUser();
+    return () => {
+      setAuthExpiredHandler(null);
+      setEmailNotVerifiedHandler(null);
+    };
   }, [loadUser]);
+
+  const clearSessionExpired = useCallback(() => {
+    setSessionExpired(false);
+  }, []);
 
   const login = async (credentials) => {
     const res = await api.post("/auth/login", credentials);
     if (res.error) return res;
+    setSessionExpired(false);
     if (res.data?.access_token) {
       setTokens(res.data.access_token, res.data.refresh_token);
     }
@@ -55,6 +72,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    setSessionExpired(false);
     const { refresh } = getTokens();
     await api.post("/auth/logout", refresh ? { refresh_token: refresh } : {});
     clearTokens();
@@ -67,6 +85,8 @@ export function AuthProvider({ children }) {
         user,
         isLoading,
         isAuthenticated: Boolean(user),
+        sessionExpired,
+        clearSessionExpired,
         login,
         logout,
         refreshUser: loadUser,

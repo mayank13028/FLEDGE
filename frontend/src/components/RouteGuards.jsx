@@ -5,17 +5,18 @@ import { api } from "../lib/api";
 import { PageSkeleton } from "./PageSkeleton";
 
 export function RequireAuth({ children }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, sessionExpired } = useAuth();
   if (isLoading) return <PageSkeleton />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace state={{ sessionExpired }} />;
   if (!user.is_verified) return <Navigate to="/verify-email" replace />;
   return children ?? <Outlet />;
 }
 
 export function RequireRole({ roles, children }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, sessionExpired } = useAuth();
   if (isLoading) return <PageSkeleton />;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace state={{ sessionExpired }} />;
+  if (!user.is_verified) return <Navigate to="/verify-email" replace />;
   if (!roles.includes(user.role)) return <Navigate to={roleHome(user.role)} replace />;
   return children ?? <Outlet />;
 }
