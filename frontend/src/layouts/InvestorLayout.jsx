@@ -3,6 +3,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { setInvestorNotVerifiedHandler } from "../lib/api";
 import { ErrorBoundary } from "../components/ErrorBoundary";
+import { Logo } from "../components/Logo";
 import { NotificationBell } from "../components/domain";
 
 export default function InvestorLayout() {
@@ -22,7 +23,9 @@ export default function InvestorLayout() {
   return (
     <div className="min-h-screen bg-surface text-text flex flex-col">
       <nav aria-label="Investor navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 sm:px-6 py-3 border-b border-border">
-        <Link to="/" className="text-lg font-semibold text-primary mr-2 py-1">Fledge</Link>
+        <Link to="/" className="inline-flex items-center min-h-[44px] mr-2 rounded-md">
+          <Logo size={28} />
+        </Link>
         <Link to="/investor/dashboard" className="text-sm hover:text-primary py-1">Dashboard</Link>
         <Link to="/startups" className="text-sm hover:text-primary py-1">Discover</Link>
         <Link to="/investor/saved" className="text-sm hover:text-primary py-1">Saved</Link>

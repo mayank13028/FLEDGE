@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth, roleHome } from "../../context/AuthContext";
+import { Logo } from "../../components/Logo";
 import { Button, Card, Field, Input } from "../../components/ui";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -92,6 +93,9 @@ export default function LoginPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
+        <div className="mb-5">
+          <Logo size={28} />
+        </div>
         <h1 className="text-xl font-semibold text-text">Sign in to FLEDGE</h1>
         <p className="mt-1 text-sm text-text-muted">
           Enter your account email and password.

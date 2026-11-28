@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
 import { mapFieldErrors, validateEmail, validateOtp } from "../../lib/authForm";
+import { Logo } from "../../components/Logo";
 import { Button, Card, Field, Input, useToast } from "../../components/ui";
 
 export default function VerifyEmailPage() {
@@ -98,6 +99,9 @@ export default function VerifyEmailPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
+        <div className="mb-5">
+          <Logo size={28} />
+        </div>
         <h1 className="text-xl font-semibold text-text">Verify your email</h1>
         <p className="mt-1 text-sm text-text-muted">
           Enter the 6-digit verification code sent to your email address.

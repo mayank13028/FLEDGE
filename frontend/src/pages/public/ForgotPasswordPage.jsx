@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
 import { mapFieldErrors, validateEmail } from "../../lib/authForm";
+import { Logo } from "../../components/Logo";
 import { Button, Card, Field, Input, useToast } from "../../components/ui";
 
 export default function ForgotPasswordPage() {
@@ -45,6 +46,9 @@ export default function ForgotPasswordPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
+        <div className="mb-5">
+          <Logo size={28} />
+        </div>
         <h1 className="text-xl font-semibold text-text">Reset your password</h1>
         <p className="mt-1 text-sm text-text-muted">
           Enter your email address and we will send a 6-digit reset code.

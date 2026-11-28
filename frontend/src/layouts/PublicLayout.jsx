@@ -1,6 +1,7 @@
 import { Link, Outlet } from "react-router-dom";
 import { roleHome, useAuth } from "../context/AuthContext";
 import { ErrorBoundary } from "../components/ErrorBoundary";
+import { Logo } from "../components/Logo";
 import { NotificationBell } from "../components/domain";
 
 export default function PublicLayout() {
@@ -15,9 +16,9 @@ export default function PublicLayout() {
         >
           <Link
             to="/"
-            className="inline-flex items-center min-h-[44px] text-lg font-semibold tracking-tight text-primary"
+            className="inline-flex items-center min-h-[44px] rounded-md"
           >
-            FLEDGE
+            <Logo size={28} />
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             {isAuthenticated ? (

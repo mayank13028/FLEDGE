@@ -9,6 +9,7 @@ import {
   validateNewPassword,
   validateOtp,
 } from "../../lib/authForm";
+import { Logo } from "../../components/Logo";
 import { Button, Card, Field, Input, useToast } from "../../components/ui";
 
 export default function ResetPasswordPage() {
@@ -70,6 +71,9 @@ export default function ResetPasswordPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
+        <div className="mb-5">
+          <Logo size={28} />
+        </div>
         <h1 className="text-xl font-semibold text-text">Set a new password</h1>
         <p className="mt-1 text-sm text-text-muted">
           Enter the 6-digit code sent to your email and choose a new password.

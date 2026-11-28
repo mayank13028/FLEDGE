@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ErrorBoundary } from "../components/ErrorBoundary";
+import { Logo } from "../components/Logo";
 import { NotificationBell } from "../components/domain";
 
 const NAV_GROUPS = [
@@ -33,8 +34,11 @@ export default function AdminLayout() {
           aria-label="Admin navigation"
           className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-4 sm:px-6 py-3"
         >
-          <Link to="/admin" className="text-lg font-semibold text-primary py-1 shrink-0">
-            FLEDGE Admin
+          <Link to="/admin" className="inline-flex items-center gap-2 min-h-[44px] shrink-0 rounded-md">
+            <Logo size={28} />
+            <span className="text-xs font-medium text-text-muted border border-border rounded px-1.5 py-0.5">
+              Admin
+            </span>
           </Link>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 flex-1">
