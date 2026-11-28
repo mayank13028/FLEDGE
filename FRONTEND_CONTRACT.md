@@ -153,7 +153,7 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
 | `POST` | `/admin/startups/:id/category` | Admin | `{ category: "normal"\|"premium", reason }` | `{ id, category }` |
 | `POST` | `/admin/startups/:id/flag` | Admin | `{}` (empty) | `{ success: true }` |
 | `POST` | `/admin/startups/:id/unflag` | Admin | `{}` (empty) | `{ success: true }` |
-| `POST` | `/admin/startups/:id/re-evaluate` | Admin | `{}` (empty) | `202 { success: true }` |
+| `POST` | `/admin/startups/:id/re-evaluate` | Admin | `{}` (empty) | `202 { success: true }` (requires all 19 required weighted fields; `422 INCOMPLETE_PROFILE` otherwise) |
 | `GET` | `/admin/users` | Admin | — (`?page&limit`) | `Paged<{ id, name, role, is_verified, is_active, created_at }>` |
 | `GET` | `/admin/users/:id` | Admin | — | `{ id, name, email, phone, role, is_verified, is_active, created_at, last_login_at, founder_user_id, investor_user_id }` |
 | `POST` | `/admin/users/:id/activate` | Admin | `{}` (empty) | `{ id, is_active: true }` |
@@ -205,9 +205,10 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
   - Only when founder calls `POST /founder/interests/:id/accept` is a `Connection` created; thereafter `GET /founder/connections`, `GET /investor/connections`, and `GET /startups/:id` (`contact` field) reveal `{ name, email, phone }`.
 - **AI evaluation flow & statuses**:
   - Editing founder profile (`POST/PUT /founder/profile`) resets `status` to `draft`, clears `current_ai_evaluation_id` and `category_override` (blocked with `409 REVIEW_IN_PROGRESS` while `under_review`).
-  - `POST /founder/profile/submit` requires all 19 required weighted fields (`video_url` is optional; 96% completion without video, 100% with video), sets `status = "under_review"`, and enqueues an `ai_jobs` row.
+  - `POST /founder/profile/submit` requires all 19 required weighted fields (`video_url` is optional; 96% completion without video, 100% with video), sets `status = "under_review"`, and enqueues an `ai_jobs` row. `POST /admin/startups/:id/re-evaluate` enforces the same required-fields check (`422 INCOMPLETE_PROFILE`).
   - Background worker polls every 3s, runs evaluator (`AI_CONSISTENCY_RUNS`), recomputes weighted `total_score` (weights: `traction 20, team 15, market 15, funding_history 15, future_planning 15, product 10, ask_realism 10`) and `category` (`total_score >= premium_threshold` → `premium`, else `normal`).
   - If `missing_fields.length > 0` or `data_completeness < 0.6`, status becomes `needs_improvement`; otherwise `live`. If score spread across consistency runs exceeds `AI_CONSISTENCY_MAX_SPREAD`, `is_flagged = true`.
+  - If an `ai_jobs` row permanently fails (`attempts >= 3`), the job stays `failed` with `last_error` preserved, admins and the founder receive an `evaluation_failed` notification, and the profile reverts from `under_review` to `draft` so the founder can edit and resubmit.
 - **Profile completion %**:
   - 20 weighted fields totaling 100: `company_name: 5, sector: 4, stage: 4, location: 4, problem: 7, solution: 7, target_market: 5, business_model: 5, revenue: 5, users_count: 4, team_size: 4, ask_amount: 6, equity_offered: 4, use_of_funds: 5, roadmap_1y: 6, roadmap_3y: 6, growth_plan: 6, competitors: 4, shareholding: 5, video_url: 4` (`video_url` is optional for submit and adds a +4% bonus).
   - `0` for `revenue` or `users_count` counts as present; `shareholding` must have >=1 row and sum to `100` (±0.01).

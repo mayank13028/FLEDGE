@@ -211,3 +211,121 @@ describe("evaluate client retry and circuit breaker isolation", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
+describe("permanent AI job failure recovery", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  test("reverts startup to editable draft, preserves failure info for admins, and allows edit + resubmit", async () => {
+    const founder = await actor("founder");
+    const admin = await actor("admin");
+    const saved = await request(app)
+      .post("/founder/profile")
+      .set("Authorization", founder.token)
+      .send(profile)
+      .expect(200);
+    const startupId = saved.body.id as number;
+    await request(app)
+      .post("/founder/profile/submit")
+      .set("Authorization", founder.token)
+      .expect(202);
+
+    vi.resetModules();
+    vi.stubEnv("AI_MOCK", "false");
+    vi.stubEnv("AI_MODULE_URL", "http://ai.local");
+    vi.stubEnv("AI_MODULE_API_KEY", "test-key");
+    vi.stubEnv("AI_MAX_RETRIES", "0");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(new Response("down", { status: 503 })),
+      ),
+    );
+    const { processJob: runJob } = await import("../src/jobs/worker.js");
+    const { db: workerDb } = await import("../src/lib/db.js");
+    try {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await db.job.updateMany({
+          where: { startup_id: startupId, status: "queued" },
+          data: { run_after: new Date(0) },
+        });
+        await runJob();
+        const job = await db.job.findFirstOrThrow({
+          where: { startup_id: startupId },
+          orderBy: { id: "desc" },
+        });
+        expect(job.attempts).toBe(attempt);
+        if (attempt < 3) {
+          expect(job.status).toBe("queued");
+          const mid = await request(app)
+            .get("/founder/profile")
+            .set("Authorization", founder.token)
+            .expect(200);
+          expect(mid.body.status).toBe("under_review");
+        } else {
+          expect(job.status).toBe("failed");
+          expect(job.last_error).toBe("Evaluation service unavailable");
+          expect(job.finished_at).not.toBeNull();
+        }
+      }
+    } finally {
+      await workerDb.$disconnect();
+    }
+
+    const afterFail = await request(app)
+      .get("/founder/profile")
+      .set("Authorization", founder.token)
+      .expect(200);
+    expect(afterFail.body.status).toBe("draft");
+
+    const adminNotes = await request(app)
+      .get("/notifications")
+      .set("Authorization", admin.token)
+      .expect(200);
+    expect(adminNotes.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: "evaluation_failed",
+          meta: expect.objectContaining({
+            startup_id: startupId,
+            last_error: "Evaluation service unavailable",
+          }),
+        }),
+      ]),
+    );
+
+    const founderNotes = await request(app)
+      .get("/notifications")
+      .set("Authorization", founder.token)
+      .expect(200);
+    expect(founderNotes.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: "evaluation_failed",
+          meta: expect.objectContaining({ startup_id: startupId }),
+        }),
+      ]),
+    );
+
+    const edited = await request(app)
+      .put("/founder/profile")
+      .set("Authorization", founder.token)
+      .send({ tagline: "Updated after transient AI outage" })
+      .expect(200);
+    expect(edited.body.status).toBe("draft");
+    expect(edited.body.tagline).toBe("Updated after transient AI outage");
+
+    await request(app)
+      .post("/founder/profile/submit")
+      .set("Authorization", founder.token)
+      .expect(202);
+    expect(
+      await db.job.count({
+        where: { startup_id: startupId, status: "queued" },
+      }),
+    ).toBe(1);
+    await processJob();
+  });
+});

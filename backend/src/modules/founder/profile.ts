@@ -101,3 +101,6 @@ export function completion(p: Record<string, unknown>) {
       100 - missing.reduce((n, k) => n + weights[k as keyof typeof weights], 0),
   };
 }
+export function missingRequired(p: Record<string, unknown>) {
+  return completion(p).missing.filter((f) => f !== "video_url");
+}

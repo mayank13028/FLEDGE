@@ -102,19 +102,32 @@ export async function processJob() {
       return true;
     });
     if (completed) await emailNotice(p.user_id, "ai_result_ready", message);
-  } catch {
+  } catch (err) {
+    const safeError =
+      err instanceof Error && err.message.startsWith("Evaluation service")
+        ? err.message
+        : "Evaluation failed";
     await db.$transaction(async (tx) => {
       const terminal = job.attempts >= 3;
       const updated = await tx.job.updateMany({
         where: { id: job.id, status: "running", attempts: job.attempts },
         data: {
           status: terminal ? "failed" : "queued",
-          last_error: "Evaluation failed",
+          last_error: safeError,
           lease_until: null,
+          finished_at: terminal ? new Date() : null,
           run_after: new Date(Date.now() + 1000 * 2 ** job.attempts),
         },
       });
       if (terminal && updated.count) {
+        await tx.founder.updateMany({
+          where: { id: job.startup_id, status: "under_review" },
+          data: { status: "draft" },
+        });
+        const founder = await tx.founder.findUnique({
+          where: { id: job.startup_id },
+          select: { user_id: true },
+        });
         const admins = await tx.user.findMany({
           where: { role: "admin", is_active: true },
           select: { id: true },
@@ -124,9 +137,21 @@ export async function processJob() {
             user_id: a.id,
             type: "evaluation_failed",
             message: "Startup evaluation needs review",
-            meta: { startup_id: job.startup_id },
+            meta: {
+              startup_id: job.startup_id,
+              job_id: job.id,
+              last_error: safeError,
+            },
           })),
         });
+        if (founder)
+          await notify(
+            tx,
+            founder.user_id,
+            "evaluation_failed",
+            "Your startup evaluation could not be completed. Please review and resubmit your profile.",
+            { startup_id: job.startup_id },
+          );
       }
     });
   }

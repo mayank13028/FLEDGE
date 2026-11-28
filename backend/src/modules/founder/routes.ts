@@ -9,7 +9,7 @@ import {
   paging,
   paged,
 } from "../../lib/http.js";
-import { completion, profileBody } from "./profile.js";
+import { completion, missingRequired, profileBody } from "./profile.js";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 export const founder = Router();
@@ -153,11 +153,10 @@ founder.post(
         where: { user_id: uid },
         include: { holding_startup_id: true },
       });
-      const { missing } = completion({
+      const requiredMissing = missingRequired({
         ...p,
         shareholding: p?.holding_startup_id,
       });
-      const requiredMissing = missing.filter((f) => f !== "video_url");
       if (!p || requiredMissing.length)
         fail(
           422,

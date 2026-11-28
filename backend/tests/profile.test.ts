@@ -5,6 +5,8 @@ import { db } from "../src/lib/db.js";
 import { randomUUID } from "node:crypto";
 import { issue } from "../src/modules/auth/tokens.js";
 import { completion } from "../src/modules/founder/profile.js";
+import { processJob } from "../src/jobs/worker.js";
+import { actor, profile } from "./fixture.js";
 test("draft save, replacement arrays and missing submission fields", async () => {
   const user = await db.user.create({
     data: {
@@ -49,7 +51,6 @@ test("draft save, replacement arrays and missing submission fields", async () =>
     .send({ logo_url: "/files/2147483648" })
     .expect(422);
 });
-
 test("submit succeeds with all required fields filled and no video_url", async () => {
   const user = await db.user.create({
     data: {
@@ -94,4 +95,49 @@ test("submit succeeds with all required fields filled and no video_url", async (
     .send({})
     .expect(202);
   expect(submitted.body.status).toBe("under_review");
+  await processJob();
+});
+test("admin re-evaluate blocks incomplete drafts and allows complete profiles", async () => {
+  const admin = await actor("admin");
+  const founder = await actor("founder");
+  const draft = await request(app)
+    .post("/founder/profile")
+    .set("Authorization", founder.token)
+    .send({ company_name: "Incomplete Draft" })
+    .expect(200);
+  const startupId = draft.body.id as number;
+  const blocked = await request(app)
+    .post(`/admin/startups/${startupId}/re-evaluate`)
+    .set("Authorization", admin.token)
+    .send({})
+    .expect(422);
+  expect(blocked.body.error.code).toBe("INCOMPLETE_PROFILE");
+  expect(blocked.body.error.details).toEqual(
+    expect.arrayContaining(["shareholding", "problem"]),
+  );
+  expect(blocked.body.error.details).not.toContain("video_url");
+  expect(await db.job.count({ where: { startup_id: startupId } })).toBe(0);
+  const stillDraft = await db.founder.findUniqueOrThrow({
+    where: { id: startupId },
+  });
+  expect(stillDraft.status).toBe("draft");
+
+  await request(app)
+    .post("/founder/profile")
+    .set("Authorization", founder.token)
+    .send(profile)
+    .expect(200);
+  await request(app)
+    .post(`/admin/startups/${startupId}/re-evaluate`)
+    .set("Authorization", admin.token)
+    .send({})
+    .expect(202);
+  expect(
+    await db.job.count({ where: { startup_id: startupId, status: "queued" } }),
+  ).toBe(1);
+  const underReview = await db.founder.findUniqueOrThrow({
+    where: { id: startupId },
+  });
+  expect(underReview.status).toBe("under_review");
+  await processJob();
 });

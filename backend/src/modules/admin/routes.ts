@@ -16,6 +16,7 @@ import { notify, emailNotice } from "../notifications/service.js";
 import { settings, settingsSchema } from "../ai/scoring.js";
 import { category, active } from "../startups/accessPolicy.js";
 import { cardSelect, categoryFilter } from "../startups/discovery.js";
+import { missingRequired } from "../founder/profile.js";
 import { ownProfile, evaluationDto } from "../founder/routes.js";
 export const admin = Router(),
   reports = Router();
@@ -251,6 +252,20 @@ for (const action of ["flag", "unflag", "re-evaluate"] as const)
         const p = await tx.founder.findUnique({ where: { id: key } });
         if (!p) fail(404, "NOT_FOUND", "Startup unavailable");
         if (action === "re-evaluate") {
+          const holdings = await tx.holding.findMany({
+            where: { startup_id: key },
+          });
+          const requiredMissing = missingRequired({
+            ...p,
+            shareholding: holdings,
+          });
+          if (requiredMissing.length)
+            fail(
+              422,
+              "INCOMPLETE_PROFILE",
+              "Complete the required fields",
+              requiredMissing,
+            );
           if (
             await tx.job.count({
               where: { startup_id: key, status: { in: ["running", "queued"] } },
