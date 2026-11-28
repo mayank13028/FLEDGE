@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ai-quality
+        name: Fledge AI lint, types and tests
+        language: system
+        entry: python ai-module/check.py
+        pass_filenames: false
+        files: ^ai-module/

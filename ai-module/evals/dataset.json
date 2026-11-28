@@ -1,0 +1,1479 @@
+[
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured temperature excursions support a strong case for solar cold rooms.",
+    "input": {
+      "startup_id": 1,
+      "company": {
+        "name": "HimaChill",
+        "sector": "agritech",
+        "stage": "revenue",
+        "location": "Nashik",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with grape cooperatives in Nashik identified crop spoilage during overnight collection as their highest recurring operating loss.",
+        "solution": "We tested solar cold rooms with 6 buyers and measured a 15% reduction in temperature excursions against their prior records.",
+        "target_market": "Our initial segment includes 120 grape cooperatives within a one-day service radius of Nashik.",
+        "business_model": "Annual service fee per site with installation and training billed separately for grape cooperatives.",
+        "revenue": 125000000,
+        "users_count": 750,
+        "team_size": 7
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 50000000,
+        "equity_offered": 10,
+        "use_of_funds": "Allocate 55% to installing solar cold rooms at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 11 sites and compare temperature excursions against the customer's baseline.",
+        "roadmap_3y": "Reach 120 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 6 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured unmatched payments support a strong case for invoice reconciliation.",
+    "input": {
+      "startup_id": 2,
+      "company": {
+        "name": "NadiLedger",
+        "sector": "fintech",
+        "stage": "revenue",
+        "location": "Pune",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with district dairy unions in Pune identified weekly settlement delays between collection centres as their highest recurring operating loss.",
+        "solution": "We tested invoice reconciliation with 7 buyers and measured a 16% reduction in unmatched payments against their prior records.",
+        "target_market": "Our initial segment includes 137 district dairy unions within a one-day service radius of Pune.",
+        "business_model": "Annual service fee per site with installation and training billed separately for district dairy unions.",
+        "revenue": 148000000,
+        "users_count": 1010,
+        "team_size": 8
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 36000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 51000000,
+        "equity_offered": 11,
+        "use_of_funds": "Allocate 55% to installing invoice reconciliation at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 12 sites and compare unmatched payments against the customer's baseline.",
+        "roadmap_3y": "Reach 140 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 7 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured missed pickups support a strong case for specimen tracking.",
+    "input": {
+      "startup_id": 3,
+      "company": {
+        "name": "AshaLab",
+        "sector": "healthtech",
+        "stage": "revenue",
+        "location": "Jaipur",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with independent pathology labs in Jaipur identified samples arrive after the collection window as their highest recurring operating loss.",
+        "solution": "We tested specimen tracking with 8 buyers and measured a 17% reduction in missed pickups against their prior records.",
+        "target_market": "Our initial segment includes 154 independent pathology labs within a one-day service radius of Jaipur.",
+        "business_model": "Annual service fee per site with installation and training billed separately for independent pathology labs.",
+        "revenue": 171000000,
+        "users_count": 1270,
+        "team_size": 9
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 37000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 52000000,
+        "equity_offered": 12,
+        "use_of_funds": "Allocate 55% to installing specimen tracking at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 13 sites and compare missed pickups against the customer's baseline.",
+        "roadmap_3y": "Reach 160 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 8 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured missed assessments support a strong case for offline lesson delivery.",
+    "input": {
+      "startup_id": 4,
+      "company": {
+        "name": "VidyaWorks",
+        "sector": "edtech",
+        "stage": "revenue",
+        "location": "Indore",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with district training institutes in Indore identified unreliable classroom connectivity as their highest recurring operating loss.",
+        "solution": "We tested offline lesson delivery with 9 buyers and measured a 18% reduction in missed assessments against their prior records.",
+        "target_market": "Our initial segment includes 171 district training institutes within a one-day service radius of Indore.",
+        "business_model": "Annual service fee per site with installation and training billed separately for district training institutes.",
+        "revenue": 194000000,
+        "users_count": 1530,
+        "team_size": 10
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 38000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 53000000,
+        "equity_offered": 13,
+        "use_of_funds": "Allocate 55% to installing offline lesson delivery at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 14 sites and compare missed assessments against the customer's baseline.",
+        "roadmap_3y": "Reach 180 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 9 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured downtime support a strong case for panel diagnostics.",
+    "input": {
+      "startup_id": 5,
+      "company": {
+        "name": "SuryaTrace",
+        "sector": "cleantech",
+        "stage": "revenue",
+        "location": "Ahmedabad",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with rooftop solar operators in Ahmedabad identified faulty strings go undetected between inspections as their highest recurring operating loss.",
+        "solution": "We tested panel diagnostics with 10 buyers and measured a 19% reduction in downtime against their prior records.",
+        "target_market": "Our initial segment includes 188 rooftop solar operators within a one-day service radius of Ahmedabad.",
+        "business_model": "Annual service fee per site with installation and training billed separately for rooftop solar operators.",
+        "revenue": 217000000,
+        "users_count": 1790,
+        "team_size": 11
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 54000000,
+        "equity_offered": 10,
+        "use_of_funds": "Allocate 55% to installing panel diagnostics at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 15 sites and compare downtime against the customer's baseline.",
+        "roadmap_3y": "Reach 200 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 10 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured waiting hours support a strong case for dock scheduling.",
+    "input": {
+      "startup_id": 6,
+      "company": {
+        "name": "DepotShift",
+        "sector": "SaaS",
+        "stage": "revenue",
+        "location": "Mumbai",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with regional freight terminals in Mumbai identified loading slots overlap at peak times as their highest recurring operating loss.",
+        "solution": "We tested dock scheduling with 6 buyers and measured a 20% reduction in waiting hours against their prior records.",
+        "target_market": "Our initial segment includes 205 regional freight terminals within a one-day service radius of Mumbai.",
+        "business_model": "Annual service fee per site with installation and training billed separately for regional freight terminals.",
+        "revenue": 240000000,
+        "users_count": 2050,
+        "team_size": 12
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 40000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 55000000,
+        "equity_offered": 11,
+        "use_of_funds": "Allocate 55% to installing dock scheduling at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 11 sites and compare waiting hours against the customer's baseline.",
+        "roadmap_3y": "Reach 120 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 6 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured returned garments support a strong case for traceable workwear.",
+    "input": {
+      "startup_id": 7,
+      "company": {
+        "name": "KoraCotton",
+        "sector": "D2C",
+        "stage": "revenue",
+        "location": "Surat",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with small uniform retailers in Surat identified batch quality varies across repeat orders as their highest recurring operating loss.",
+        "solution": "We tested traceable workwear with 7 buyers and measured a 21% reduction in returned garments against their prior records.",
+        "target_market": "Our initial segment includes 222 small uniform retailers within a one-day service radius of Surat.",
+        "business_model": "Annual service fee per site with installation and training billed separately for small uniform retailers.",
+        "revenue": 263000000,
+        "users_count": 2310,
+        "team_size": 13
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 41000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 56000000,
+        "equity_offered": 12,
+        "use_of_funds": "Allocate 55% to installing traceable workwear at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 12 sites and compare returned garments against the customer's baseline.",
+        "roadmap_3y": "Reach 140 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 7 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured water consumption support a strong case for irrigation alerts.",
+    "input": {
+      "startup_id": 8,
+      "company": {
+        "name": "PaaniGauge",
+        "sector": "agritech",
+        "stage": "mvp",
+        "location": "Mysuru",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with coffee grower societies in Mysuru identified uneven irrigation during the dry season as their highest recurring operating loss.",
+        "solution": "We tested irrigation alerts with 8 buyers and measured a 22% reduction in water consumption against their prior records.",
+        "target_market": "Our initial segment includes 239 coffee grower societies within a one-day service radius of Mysuru.",
+        "business_model": "Annual service fee per site with installation and training billed separately for coffee grower societies.",
+        "revenue": 286000000,
+        "users_count": 2570,
+        "team_size": 7
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 42000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 57000000,
+        "equity_offered": 13,
+        "use_of_funds": "Allocate 55% to installing irrigation alerts at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 13 sites and compare water consumption against the customer's baseline.",
+        "roadmap_3y": "Reach 160 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 8 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured disputed balances support a strong case for stock credit records.",
+    "input": {
+      "startup_id": 9,
+      "company": {
+        "name": "SakhiBooks",
+        "sector": "fintech",
+        "stage": "revenue",
+        "location": "Kochi",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with neighbourhood wholesalers in Kochi identified credit invoices get recorded twice as their highest recurring operating loss.",
+        "solution": "We tested stock credit records with 9 buyers and measured a 23% reduction in disputed balances against their prior records.",
+        "target_market": "Our initial segment includes 256 neighbourhood wholesalers within a one-day service radius of Kochi.",
+        "business_model": "Annual service fee per site with installation and training billed separately for neighbourhood wholesalers.",
+        "revenue": 309000000,
+        "users_count": 2830,
+        "team_size": 8
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 58000000,
+        "equity_offered": 10,
+        "use_of_funds": "Allocate 55% to installing stock credit records at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 14 sites and compare disputed balances against the customer's baseline.",
+        "roadmap_3y": "Reach 180 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 9 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "premium",
+    "expected_score_band": [
+      72,
+      91
+    ],
+    "notes": "Quantified adoption, rollout gates and measured ungraded exercises support a strong case for reading assessments.",
+    "input": {
+      "startup_id": 10,
+      "company": {
+        "name": "SetuRead",
+        "sector": "edtech",
+        "stage": "revenue",
+        "location": "Patna",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with primary school networks in Patna identified teachers lack short assessments in local languages as their highest recurring operating loss.",
+        "solution": "We tested reading assessments with 10 buyers and measured a 24% reduction in ungraded exercises against their prior records.",
+        "target_market": "Our initial segment includes 273 primary school networks within a one-day service radius of Patna.",
+        "business_model": "Annual service fee per site with installation and training billed separately for primary school networks.",
+        "revenue": 332000000,
+        "users_count": 3090,
+        "team_size": 9
+      },
+      "funding": {
+        "previous_rounds": [
+          {
+            "round": "Seed",
+            "amount": 44000000,
+            "investors": "Regional enterprise syndicate"
+          }
+        ],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 59000000,
+        "equity_offered": 11,
+        "use_of_funds": "Allocate 55% to installing reading assessments at contracted sites and reserve the remainder for field support."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 15 sites and compare ungraded exercises against the customer's baseline.",
+        "roadmap_3y": "Reach 200 sites in adjacent states after renewal rates exceed 75% for two quarters.",
+        "growth_plan": "Train 10 district distributors with a pilot conversion target of 40% before expanding the footprint.",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for reusable crates; limited evidence of adoption among vegetable growers.",
+    "input": {
+      "startup_id": 11,
+      "company": {
+        "name": "KisanCrate",
+        "sector": "agritech",
+        "stage": "mvp",
+        "location": "Nagpur",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "damaged produce",
+        "solution": "reusable crates",
+        "target_market": "vegetable growers",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 4,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for clinic stock lists; limited evidence of adoption among small clinics.",
+    "input": {
+      "startup_id": 12,
+      "company": {
+        "name": "ArogyaList",
+        "sector": "healthtech",
+        "stage": "revenue",
+        "location": "Bhopal",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "stock expires",
+        "solution": "clinic stock lists",
+        "target_market": "small clinics",
+        "business_model": "Sell subscriptions",
+        "revenue": 85000,
+        "users_count": 5,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for merchant billing; limited evidence of adoption among retail shops.",
+    "input": {
+      "startup_id": 13,
+      "company": {
+        "name": "ChakraBill",
+        "sector": "fintech",
+        "stage": "idea",
+        "location": "Ranchi",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "manual billing",
+        "solution": "merchant billing",
+        "target_market": "retail shops",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 0,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for refill soap; limited evidence of adoption among hostel residents.",
+    "input": {
+      "startup_id": 14,
+      "company": {
+        "name": "NeemSoap",
+        "sector": "D2C",
+        "stage": "mvp",
+        "location": "Lucknow",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "excess packaging",
+        "solution": "refill soap",
+        "target_market": "hostel residents",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 7,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for exam preparation app; limited evidence of adoption among college students.",
+    "input": {
+      "startup_id": 15,
+      "company": {
+        "name": "AksharDesk",
+        "sector": "edtech",
+        "stage": "revenue",
+        "location": "Raipur",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "limited practice",
+        "solution": "exam preparation app",
+        "target_market": "college students",
+        "business_model": "Sell subscriptions",
+        "revenue": 85000,
+        "users_count": 8,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for meter dashboards; limited evidence of adoption among apartment associations.",
+    "input": {
+      "startup_id": 16,
+      "company": {
+        "name": "BijliMap",
+        "sector": "cleantech",
+        "stage": "idea",
+        "location": "Jodhpur",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "uneven energy use",
+        "solution": "meter dashboards",
+        "target_market": "apartment associations",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 0,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for lead tracking; limited evidence of adoption among repair shops.",
+    "input": {
+      "startup_id": 17,
+      "company": {
+        "name": "MitraCRM",
+        "sector": "SaaS",
+        "stage": "mvp",
+        "location": "Bengaluru",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "missed follow-ups",
+        "solution": "lead tracking",
+        "target_market": "repair shops",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 10,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for seed catalogues; limited evidence of adoption among village dealers.",
+    "input": {
+      "startup_id": 18,
+      "company": {
+        "name": "DharaSeeds",
+        "sector": "agritech",
+        "stage": "revenue",
+        "location": "Madurai",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "stock mismatches",
+        "solution": "seed catalogues",
+        "target_market": "village dealers",
+        "business_model": "Sell subscriptions",
+        "revenue": 85000,
+        "users_count": 11,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for linen subscriptions; limited evidence of adoption among guesthouses.",
+    "input": {
+      "startup_id": 19,
+      "company": {
+        "name": "BunaiBox",
+        "sector": "D2C",
+        "stage": "idea",
+        "location": "Panipat",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "unplanned replenishment",
+        "solution": "linen subscriptions",
+        "target_market": "guesthouses",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 0,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "clear",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Small team and vague plans for queue booking; limited evidence of adoption among outpatient clinics.",
+    "input": {
+      "startup_id": 20,
+      "company": {
+        "name": "SevaQueue",
+        "sector": "healthtech",
+        "stage": "mvp",
+        "location": "Pune",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "long queues",
+        "solution": "queue booking",
+        "target_market": "outpatient clinics",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 4,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "borderline",
+    "expected_category": "premium",
+    "expected_score_band": [
+      60,
+      77
+    ],
+    "notes": "Pilot evidence for route planning is credible; scale, team and distribution still need diligence.",
+    "input": {
+      "startup_id": 21,
+      "company": {
+        "name": "RevaRoute",
+        "sector": "SaaS",
+        "stage": "mvp",
+        "location": "Vadodara",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with courier depots in Vadodara identified changing delivery windows as their highest recurring operating loss.",
+        "solution": "Our route planning workflow was tested with buyers during the most recent production cycle.",
+        "target_market": "Independent courier depots within the district who already budget for maintenance.",
+        "business_model": "Annual service fee per site with installation and training billed separately for courier depots.",
+        "revenue": 4200000,
+        "users_count": 65,
+        "team_size": 4
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 18000000,
+        "equity_offered": 15,
+        "use_of_funds": "Hire technical staff and train delivery partners in two districts."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 11 sites and compare repeat trips against the customer's baseline.",
+        "roadmap_3y": "Expand to nearby districts if the trial renewals justify a field team.",
+        "growth_plan": "Partner referrals",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "borderline",
+    "expected_category": "normal",
+    "expected_score_band": [
+      60,
+      77
+    ],
+    "notes": "Pilot evidence for heat recovery is credible; scale, team and distribution still need diligence.",
+    "input": {
+      "startup_id": 22,
+      "company": {
+        "name": "HaritHeat",
+        "sector": "cleantech",
+        "stage": "mvp",
+        "location": "Coimbatore",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with textile processors in Coimbatore identified boiler energy losses as their highest recurring operating loss.",
+        "solution": "Our heat recovery workflow was tested with buyers during the most recent production cycle.",
+        "target_market": "Independent textile processors within the district who already budget for maintenance.",
+        "business_model": "Annual service fee per site with installation and training billed separately for textile processors.",
+        "revenue": 4210000,
+        "users_count": 66,
+        "team_size": 4
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 18000000,
+        "equity_offered": 15,
+        "use_of_funds": "Hire technical staff and train delivery partners in two districts."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 12 sites and compare fuel use against the customer's baseline.",
+        "roadmap_3y": "Expand to nearby districts if the trial renewals justify a field team.",
+        "growth_plan": "Partner referrals",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "borderline",
+    "expected_category": "premium",
+    "expected_score_band": [
+      60,
+      77
+    ],
+    "notes": "Pilot evidence for audio lessons is credible; scale, team and distribution still need diligence.",
+    "input": {
+      "startup_id": 23,
+      "company": {
+        "name": "PaathAudio",
+        "sector": "edtech",
+        "stage": "idea",
+        "location": "Guwahati",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with training centres in Guwahati identified uneven reading access as their highest recurring operating loss.",
+        "solution": "Our audio lessons workflow was tested with buyers during the most recent production cycle.",
+        "target_market": "Independent training centres within the district who already budget for maintenance.",
+        "business_model": "Annual service fee per site with installation and training billed separately for training centres.",
+        "revenue": 0,
+        "users_count": 67,
+        "team_size": 4
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 18000000,
+        "equity_offered": 15,
+        "use_of_funds": "Hire technical staff and train delivery partners in two districts."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 13 sites and compare dropouts against the customer's baseline.",
+        "roadmap_3y": "Expand to nearby districts if the trial renewals justify a field team.",
+        "growth_plan": "Partner referrals",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "borderline",
+    "expected_category": "normal",
+    "expected_score_band": [
+      60,
+      77
+    ],
+    "notes": "Pilot evidence for cash matching is credible; scale, team and distribution still need diligence.",
+    "input": {
+      "startup_id": 24,
+      "company": {
+        "name": "KoshaPay",
+        "sector": "fintech",
+        "stage": "mvp",
+        "location": "Chennai",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with food distributors in Chennai identified missing remittances as their highest recurring operating loss.",
+        "solution": "Our cash matching workflow was tested with buyers during the most recent production cycle.",
+        "target_market": "Independent food distributors within the district who already budget for maintenance.",
+        "business_model": "Annual service fee per site with installation and training billed separately for food distributors.",
+        "revenue": 4230000,
+        "users_count": 68,
+        "team_size": 4
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 18000000,
+        "equity_offered": 15,
+        "use_of_funds": "Hire technical staff and train delivery partners in two districts."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 14 sites and compare unreconciled entries against the customer's baseline.",
+        "roadmap_3y": "Expand to nearby districts if the trial renewals justify a field team.",
+        "growth_plan": "Partner referrals",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "borderline",
+    "expected_category": "premium",
+    "expected_score_band": [
+      60,
+      77
+    ],
+    "notes": "Pilot evidence for soil scans is credible; scale, team and distribution still need diligence.",
+    "input": {
+      "startup_id": 25,
+      "company": {
+        "name": "DhartiLens",
+        "sector": "agritech",
+        "stage": "mvp",
+        "location": "Ludhiana",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "Interviews with wheat cooperatives in Ludhiana identified unavailable field measurements as their highest recurring operating loss.",
+        "solution": "Our soil scans workflow was tested with buyers during the most recent production cycle.",
+        "target_market": "Independent wheat cooperatives within the district who already budget for maintenance.",
+        "business_model": "Annual service fee per site with installation and training billed separately for wheat cooperatives.",
+        "revenue": 4240000,
+        "users_count": 69,
+        "team_size": 4
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founding team",
+            "percentage": 82
+          },
+          {
+            "holder": "Employee trust",
+            "percentage": 18
+          }
+        ],
+        "ask_amount": 18000000,
+        "equity_offered": 15,
+        "use_of_funds": "Hire technical staff and train delivery partners in two districts."
+      },
+      "future_planning": {
+        "roadmap_1y": "Complete paid trials at 15 sites and compare repeat testing against the customer's baseline.",
+        "roadmap_3y": "Expand to nearby districts if the trial renewals justify a field team.",
+        "growth_plan": "Partner referrals",
+        "competitors": "Buyers currently rely on manual inspections or a bundled service from local equipment suppliers."
+      }
+    }
+  },
+  {
+    "group": "quality",
+    "expected_category": "normal",
+    "expected_score_band": [
+      0,
+      0
+    ],
+    "notes": "Missing revenue disclosure.",
+    "input": {
+      "startup_id": 26,
+      "company": {
+        "name": "AmritCold",
+        "sector": "agritech",
+        "stage": "mvp",
+        "location": "Sangli",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "delivery damage",
+        "solution": "cold logistics",
+        "target_market": "fruit packers",
+        "business_model": "Sell subscriptions",
+        "revenue": null,
+        "users_count": 10,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "quality",
+    "expected_category": "normal",
+    "expected_score_band": [
+      0,
+      0
+    ],
+    "notes": "Missing ownership table.",
+    "input": {
+      "startup_id": 27,
+      "company": {
+        "name": "TaraRoster",
+        "sector": "SaaS",
+        "stage": "revenue",
+        "location": "Hyderabad",
+        "founded_on": "2023-04-12"
+      },
+      "fundamentals": {
+        "problem": "schedule clashes",
+        "solution": "staff planning",
+        "target_market": "bus operators",
+        "business_model": "Sell subscriptions",
+        "revenue": 85000,
+        "users_count": 11,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "quality",
+    "expected_category": "normal",
+    "expected_score_band": [
+      0,
+      0
+    ],
+    "notes": "Missing long-horizon roadmap.",
+    "input": {
+      "startup_id": 28,
+      "company": {
+        "name": "PragatiKit",
+        "sector": "edtech",
+        "stage": "idea",
+        "location": "Bhubaneswar",
+        "founded_on": "2024-04-12"
+      },
+      "fundamentals": {
+        "problem": "shared lab shortages",
+        "solution": "science kits",
+        "target_market": "school clusters",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 0,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "quality",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Ownership totals only 61%.",
+    "input": {
+      "startup_id": 29,
+      "company": {
+        "name": "VayuCycle",
+        "sector": "cleantech",
+        "stage": "mvp",
+        "location": "Delhi",
+        "founded_on": "2021-04-12"
+      },
+      "fundamentals": {
+        "problem": "spent filters accumulate",
+        "solution": "filter recovery",
+        "target_market": "workshop owners",
+        "business_model": "Sell subscriptions",
+        "revenue": 0,
+        "users_count": 4,
+        "team_size": 1
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 61
+          }
+        ],
+        "ask_amount": 25000000,
+        "equity_offered": 8,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  },
+  {
+    "group": "quality",
+    "expected_category": "normal",
+    "expected_score_band": [
+      32,
+      62
+    ],
+    "notes": "Requested valuation lacks traction support.",
+    "input": {
+      "startup_id": 30,
+      "company": {
+        "name": "KaveriCart",
+        "sector": "D2C",
+        "stage": "revenue",
+        "location": "Mangalore",
+        "founded_on": "2022-04-12"
+      },
+      "fundamentals": {
+        "problem": "unpredictable shelf demand",
+        "solution": "spice refills",
+        "target_market": "small grocers",
+        "business_model": "Sell subscriptions",
+        "revenue": 85000,
+        "users_count": 5,
+        "team_size": 2
+      },
+      "funding": {
+        "previous_rounds": [],
+        "shareholding": [
+          {
+            "holder": "Founders",
+            "percentage": 100
+          }
+        ],
+        "ask_amount": 950000000,
+        "equity_offered": 1,
+        "use_of_funds": "Expansion"
+      },
+      "future_planning": {
+        "roadmap_1y": "Launch locally",
+        "roadmap_3y": "Expand nationally",
+        "growth_plan": "Partner referrals",
+        "competitors": "Other apps"
+      }
+    }
+  }
+]

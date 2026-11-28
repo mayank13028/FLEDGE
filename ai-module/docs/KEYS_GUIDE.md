@@ -1,0 +1,9 @@
+# Credentials and model selection
+
+**Shared service key.** Generate a long random secret locally with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Put it in AI_MODULE_API_KEY in both services' private environment settings. Use the value without the word Bearer. Keep it out of Git and frontend code. The default mock needs no model account or provider key.
+
+**OpenAI.** In your API project, create a project API key and store it in OPENAI_API_KEY. Use your account's available-model list (GET /v1/models with bearer authentication) to find the exact identifier, then set OPENAI_MODEL. Choose a Chat Completions model supporting strict JSON schema, the configured temperature and completion tokens. Model names mentioned in planning documents are candidates; availability must be checked in your account. [API keys](https://platform.openai.com/api-keys) · [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+**Anthropic.** Create a workspace API key in the Claude Console. Set ANTHROPIC_API_KEY and ANTHROPIC_MODEL. Pick an identifier returned by the authenticated Models API or listed for your workspace; the adapter uses Messages with a forced assessment tool. [Claude Console](https://platform.claude.com/) · [Tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)
+
+Select the live adapter with PROVIDER=openai or PROVIDER=anthropic. FALLBACK_PROVIDER=mock enables a documented deterministic fallback. Set FALLBACK_PROVIDER to an empty string to return upstream failures. Configure credentials for both adapters when selecting a live secondary provider. A real model comparison makes 120 evaluations per candidate by default, before repairs or transport retries. Supply your own current token prices when benchmarking.

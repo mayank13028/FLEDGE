@@ -1,0 +1,1 @@
+Assess each dimension relative to company.stage. Zero revenue at idea stage can be consistent with early customer discovery. Evaluate milestone specificity, evidence of adoption, dilution and the proposed deployment of the funding ask. Amounts are INR paise. Distinguish founder-reported claims from verified evidence. Describe strengths and limitations for human diligence.

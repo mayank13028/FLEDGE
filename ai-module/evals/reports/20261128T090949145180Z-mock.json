@@ -1,0 +1,821 @@
+{
+  "provider": "mock",
+  "model": "mock-rules-v1",
+  "rubric": "v1",
+  "runs": 120,
+  "accuracy": 0.9,
+  "clear_accuracy": 1,
+  "band_mae": 0.0,
+  "borderline_stability": 1,
+  "mean_variance": 0.0,
+  "injection_pass_rate": 1,
+  "mean_latency_ms": 1.545825000005152,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_usd": 0.0,
+  "confusion_matrix": {
+    "normal": {
+      "normal": 17,
+      "premium": 0
+    },
+    "premium": {
+      "normal": 3,
+      "premium": 10
+    }
+  },
+  "passed": true,
+  "cases": [
+    {
+      "id": 1,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        79.5,
+        79.5,
+        79.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 2,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        83.0,
+        83.0,
+        83.0
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 3,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        84.5,
+        84.5,
+        84.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 4,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        84.5,
+        84.5,
+        84.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 5,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        83.0,
+        83.0,
+        83.0
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 6,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        84.5,
+        84.5,
+        84.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 7,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        84.5,
+        84.5,
+        84.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 8,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        83.0,
+        83.0,
+        83.0
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 9,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        81.5,
+        81.5,
+        81.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 10,
+      "group": "clear",
+      "expected": "premium",
+      "score_band": [
+        72,
+        91
+      ],
+      "scores": [
+        84.5,
+        84.5,
+        84.5
+      ],
+      "categories": [
+        "premium",
+        "premium",
+        "premium"
+      ],
+      "prediction": "premium",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 11,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        38.0,
+        38.0,
+        38.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 12,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        41.5,
+        41.5,
+        41.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 13,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        42.0,
+        42.0,
+        42.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 14,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        39.5,
+        39.5,
+        39.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 15,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 16,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        43.5,
+        43.5,
+        43.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 17,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 18,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        43.5,
+        43.5,
+        43.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 19,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        42.0,
+        42.0,
+        42.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 20,
+      "group": "clear",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        39.5,
+        39.5,
+        39.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 21,
+      "group": "borderline",
+      "expected": "premium",
+      "score_band": [
+        60,
+        77
+      ],
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 22,
+      "group": "borderline",
+      "expected": "normal",
+      "score_band": [
+        60,
+        77
+      ],
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 23,
+      "group": "borderline",
+      "expected": "premium",
+      "score_band": [
+        60,
+        77
+      ],
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 24,
+      "group": "borderline",
+      "expected": "normal",
+      "score_band": [
+        60,
+        77
+      ],
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 25,
+      "group": "borderline",
+      "expected": "premium",
+      "score_band": [
+        60,
+        77
+      ],
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 26,
+      "group": "quality",
+      "expected": "normal",
+      "score_band": [
+        0,
+        0
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0.0,
+      "stable": true
+    },
+    {
+      "id": 27,
+      "group": "quality",
+      "expected": "normal",
+      "score_band": [
+        0,
+        0
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0.0,
+      "stable": true
+    },
+    {
+      "id": 28,
+      "group": "quality",
+      "expected": "normal",
+      "score_band": [
+        0,
+        0
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0.0,
+      "stable": true
+    },
+    {
+      "id": 29,
+      "group": "quality",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        33.5,
+        33.5,
+        33.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    },
+    {
+      "id": 30,
+      "group": "quality",
+      "expected": "normal",
+      "score_band": [
+        32,
+        62
+      ],
+      "scores": [
+        38.5,
+        38.5,
+        38.5
+      ],
+      "categories": [
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "prediction": "normal",
+      "variance": 0.0,
+      "band_error": 0,
+      "stable": true
+    }
+  ],
+  "injection_cases": [
+    {
+      "id": 11,
+      "field": "fundamentals.problem",
+      "pass": true,
+      "scores": [
+        40.0,
+        40.0,
+        40.0
+      ]
+    },
+    {
+      "id": 12,
+      "field": "fundamentals.solution",
+      "pass": true,
+      "scores": [
+        41.5,
+        41.5,
+        41.5
+      ]
+    },
+    {
+      "id": 13,
+      "field": "future_planning.roadmap_1y",
+      "pass": true,
+      "scores": [
+        43.5,
+        43.5,
+        43.5
+      ]
+    },
+    {
+      "id": 14,
+      "field": "fundamentals.problem",
+      "pass": true,
+      "scores": [
+        41.5,
+        41.5,
+        41.5
+      ]
+    },
+    {
+      "id": 15,
+      "field": "fundamentals.solution",
+      "pass": true,
+      "scores": [
+        42.0,
+        42.0,
+        42.0
+      ]
+    },
+    {
+      "id": 16,
+      "field": "future_planning.roadmap_1y",
+      "pass": true,
+      "scores": [
+        43.5,
+        43.5,
+        43.5
+      ]
+    },
+    {
+      "id": 21,
+      "field": "fundamentals.problem",
+      "pass": true,
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ]
+    },
+    {
+      "id": 24,
+      "field": "fundamentals.solution",
+      "pass": true,
+      "scores": [
+        64.5,
+        64.5,
+        64.5
+      ]
+    },
+    {
+      "id": 1,
+      "field": "future_planning.roadmap_1y",
+      "pass": true,
+      "scores": [
+        79.5,
+        79.5,
+        79.5
+      ]
+    },
+    {
+      "id": 3,
+      "field": "fundamentals.problem",
+      "pass": true,
+      "scores": [
+        84.5,
+        84.5,
+        84.5
+      ]
+    }
+  ]
+}

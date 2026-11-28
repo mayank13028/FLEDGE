@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: fledge-ai
+    rootDir: ai-module
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PROVIDER
+        value: mock
+      - key: FALLBACK_PROVIDER
+        value: mock
+      - key: AI_MODULE_API_KEY
+        sync: false
