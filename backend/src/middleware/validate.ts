@@ -11,6 +11,8 @@ const withQuery = new Set([
   "/investor/recently-viewed",
   "/investor/recommendations",
   "/notifications",
+  "/subscriptions/history",
+  "/reports/mine",
   "/admin/investors",
   "/admin/investors/pending",
   "/admin/startups",
@@ -22,7 +24,7 @@ const withQuery = new Set([
   "/admin/audit-logs",
 ]);
 const withoutBody =
-  /^\/(?:founder\/profile\/submit|founder\/interests\/\d+\/(?:accept|decline)|subscriptions\/cancel|notifications\/(?:read-all|\d+\/read)|startups\/\d+\/save|admin\/(?:users\/\d+\/(?:activate|deactivate)|investors\/\d+\/(?:approve|reject)|startups\/\d+\/(?:re-evaluate|flag|unflag)))$/;
+  /^\/(?:founder\/profile\/submit|founder\/interests\/\d+\/(?:accept|decline)|subscriptions\/cancel|notifications\/(?:read-all|\d+\/read)|startups\/\d+\/save|admin\/(?:users\/\d+\/(?:activate|deactivate)|investors\/\d+\/approve|startups\/\d+\/(?:re-evaluate|flag|unflag)))$/;
 export const validateEnvelope: RequestHandler = (req, _res, next) => {
   const path = req.path.replace(/\/$/, "").toLowerCase();
   if (req.method !== "GET" || !withQuery.has(path)) empty.parse(req.query);

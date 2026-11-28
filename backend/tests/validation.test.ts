@@ -3,6 +3,20 @@ import request from "supertest";
 import { app } from "../src/app.js";
 import { actor } from "./fixture.js";
 import { randomUUID } from "node:crypto";
+test("pagination and verification rejection reach their database routes", async () => {
+  const investor = await actor("investor", "pending");
+  const admin = await actor("admin");
+  for (const path of ["/subscriptions/history", "/reports/mine"]) {
+    const response = await request(app)
+      .get(path + "?page=2&limit=3")
+      .set("authorization", investor.token)
+      .expect(200);
+    expect(response.body.meta).toMatchObject({ page: 2, limit: 3 });
+  }
+  const rejection = "/admin/investors/" + investor.investor!.id + "/reject";
+  await request(app).post(rejection).set("authorization", admin.token).send({ reason: "Proof expired" }).expect(200);
+  await request(app).post(rejection).set("authorization", admin.token).expect(200);
+});
 test("unknown fields, oversized input and rate limits", async () => {
   const f = await actor("founder");
   await request(app)

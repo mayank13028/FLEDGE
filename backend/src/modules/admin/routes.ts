@@ -80,7 +80,7 @@ for (const [action, state] of [
         type = state === "approved" ? "investor_verified" : "investor_rejected";
       const reason =
         state === "rejected"
-          ? z.object({ reason: clean(500).optional() }).strict().parse(req.body).reason
+          ? z.object({ reason: clean(500).optional() }).strict().parse(req.body ?? {}).reason
           : undefined;
       const message =
         state === "rejected" && reason

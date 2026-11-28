@@ -1,4 +1,6 @@
-# Database (PostgreSQL on Render)
+# Legacy database schema and reference queries
+
+The deployed backend uses the Prisma migrations in `backend/prisma/migrations` and the `fledge` schema on Neon. Set `schema=fledge` in its PostgreSQL connection URL and use `prisma migrate deploy` from `backend/`. The SQL below describes the original 13-table schema. Apply it only to a separate legacy database or schema for reference or import testing.
 
 Schema, seed data and reference queries for the Startup–Investor Funding Platform.
 Scope: database only. No API routes, UI or AI scoring logic.
@@ -18,7 +20,7 @@ Scope: database only. No API routes, UI or AI scoring logic.
 | `verify.sql` | Self-checks for constraints and access rules (rolls back, changes nothing) |
 | `apply.sh` | Applies migrations (and optionally the seed) in order |
 
-## Apply to Render PostgreSQL
+## Apply the legacy schema to a separate PostgreSQL instance
 
 1. In the Render dashboard, open your PostgreSQL instance and copy the **External Database URL**.
 2. Put it in an environment variable. Never commit it:
