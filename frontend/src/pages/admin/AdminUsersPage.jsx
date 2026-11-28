@@ -1,155 +1,274 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
-import { Button, EmptyState, Modal, Skeleton, useToast } from "../../components/ui";
+import { Button, Card, ConfirmModal, DataTable, Input, Modal, Skeleton, useToast } from "../../components/ui";
 
 export default function AdminUsersPage() {
-  const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState(null);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [detail, setDetail] = useState(null);
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
+  const [activeFilter, setActiveFilter] = useState("");
+  const [selectedId, setSelectedId] = useState(null);
+  const [confirmToggle, setConfirmToggle] = useState(null); // { user, activate: boolean }
+  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const abortRef = useRef(null);
 
-  const load = useCallback(() => {
-    if (abortRef.current) abortRef.current.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    setLoading(true);
-    setError(null);
+  const usersQuery = useQuery({
+    queryKey: ["admin", "users", page],
+    queryFn: async () => {
+      const res = await api.get(`/admin/users?page=${page}&limit=20`);
+      if (res.error) throw res.error;
+      return { items: res.data ?? [], meta: res.meta ?? null };
+    },
+  });
 
-    api.get(`/admin/users?page=${page}&limit=20`)
-      .then(({ data, meta: m, error: e }) => {
-        if (ctrl.signal.aborted) return;
-        if (e) { setError(e.message || "Failed to load users."); return; }
-        setItems(data ?? []);
-        setMeta(m);
-      })
-      .finally(() => { if (!ctrl.signal.aborted) setLoading(false); });
+  const detailQuery = useQuery({
+    queryKey: ["admin", "user", selectedId],
+    enabled: selectedId != null,
+    queryFn: async () => {
+      const res = await api.get(`/admin/users/${selectedId}`);
+      if (res.error) throw res.error;
+      return res.data;
+    },
+  });
 
-    return () => ctrl.abort();
-  }, [page]);
-
-  useEffect(() => { load(); }, [load]);
-
-  async function openDetail(id) {
-    setDetail({ _loading: true });
-    const { data, error: e } = await api.get(`/admin/users/${id}`);
-    if (e) { toast({ message: e.message || "Failed to load user.", variant: "error" }); setDetail(null); return; }
-    setDetail(data);
-  }
-
-  async function toggle(user, activate) {
-    const path = `/admin/users/${user.id}/${activate ? "activate" : "deactivate"}`;
-    const { error: e } = await api.post(path, {});
-    if (e) {
-      if (e.code === "SELF_DEACTIVATION") {
+  const toggleMutation = useMutation({
+    mutationFn: async ({ id, activate }) => {
+      const path = `/admin/users/${id}/${activate ? "activate" : "deactivate"}`;
+      const res = await api.post(path, {});
+      if (res.error) throw res.error;
+      return res.data;
+    },
+    onSuccess: (_data, vars) => {
+      toast({
+        message: `User ${vars.activate ? "activated" : "deactivated"}.`,
+        variant: "success",
+      });
+      setConfirmToggle(null);
+      setSelectedId(null);
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "user", vars.id] });
+    },
+    onError: (err) => {
+      if (err?.code === "SELF_DEACTIVATION") {
         toast({ message: "You cannot deactivate your own account.", variant: "error" });
       } else {
-        toast({ message: e.message || "Action failed.", variant: "error" });
+        toast({ message: err?.message || "Action failed.", variant: "error" });
       }
-      return;
-    }
-    toast({ message: `User ${activate ? "activated" : "deactivated"}.`, variant: "success" });
-    setDetail(null);
-    load();
-  }
+    },
+  });
+
+  const filtered = useMemo(() => {
+    const items = usersQuery.data?.items ?? [];
+    const q = search.trim().toLowerCase();
+    return items.filter((u) => {
+      if (q && !String(u.name || "").toLowerCase().includes(q) && !String(u.id).includes(q)) {
+        return false;
+      }
+      if (roleFilter && u.role !== roleFilter) return false;
+      if (activeFilter === "active" && !u.is_active) return false;
+      if (activeFilter === "inactive" && u.is_active) return false;
+      return true;
+    });
+  }, [usersQuery.data, search, roleFilter, activeFilter]);
+
+  const columns = [
+    {
+      key: "name",
+      header: "Name",
+      render: (u) => <span className="font-medium text-text">{u.name || "—"}</span>,
+    },
+    {
+      key: "role",
+      header: "Role",
+      render: (u) => <span className="capitalize">{u.role}</span>,
+    },
+    {
+      key: "is_verified",
+      header: "Verified",
+      render: (u) => (
+        <span className={`text-xs font-medium ${u.is_verified ? "text-success-text" : "text-risk-text"}`}>
+          {u.is_verified ? "Yes" : "No"}
+        </span>
+      ),
+    },
+    {
+      key: "is_active",
+      header: "Active",
+      render: (u) => (
+        <span className={`text-xs font-medium ${u.is_active ? "text-success-text" : "text-text-muted"}`}>
+          {u.is_active ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+    {
+      key: "created_at",
+      header: "Joined",
+      render: (u) => <span className="text-xs text-text-muted">{formatDate(u.created_at)}</span>,
+    },
+    {
+      key: "actions",
+      header: "",
+      align: "right",
+      render: (u) => (
+        <Button variant="secondary" size="sm" onClick={() => setSelectedId(u.id)}>
+          View
+        </Button>
+      ),
+    },
+  ];
+
+  const user = detailQuery.data;
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8">
+    <main className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-semibold text-text mb-6">User Management</h1>
 
-      {error && <p className="text-sm text-risk-text mb-4">{error}</p>}
+      {/* Search & filters (client-side on current page per contract) */}
+      <div className="flex flex-wrap items-end gap-3 mb-5">
+        <div className="flex-1 min-w-[200px] max-w-xs">
+          <label htmlFor="user-search" className="text-xs text-text-muted block mb-1">
+            Filter current page
+          </label>
+          <Input
+            id="user-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Name or user ID..."
+          />
+        </div>
+        <div>
+          <label htmlFor="user-role" className="text-xs text-text-muted block mb-1">
+            Role
+          </label>
+          <select
+            id="user-role"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="border border-border rounded px-3 py-2 text-sm text-text bg-surface min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <option value="">All roles</option>
+            <option value="founder">Founder</option>
+            <option value="investor">Investor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="user-active" className="text-xs text-text-muted block mb-1">
+            Status
+          </label>
+          <select
+            id="user-active"
+            value={activeFilter}
+            onChange={(e) => setActiveFilter(e.target.value)}
+            className="border border-border rounded px-3 py-2 text-sm text-text bg-surface min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
 
-      {loading ? (
-        <ul className="space-y-3">
-          {[...Array(6)].map((_, i) => <li key={i} className="border border-border-soft rounded-lg p-4"><Skeleton className="h-5 w-48 mb-2" /><Skeleton className="h-4 w-32" /></li>)}
-        </ul>
-      ) : items.length === 0 ? (
-        <EmptyState title="No users found" />
-      ) : (
-        <>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse min-w-[500px]">
-              <thead>
-                <tr className="border-b border-border-soft">
-                  {["Name", "Role", "Verified", "Active", "Since", ""].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-text-muted font-medium">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {items.map(u => (
-                  <tr key={u.id} className="border-b border-border-soft hover:bg-surface-muted">
-                    <td className="py-2 pr-4 text-text">{u.name}</td>
-                    <td className="py-2 pr-4 text-text capitalize">{u.role}</td>
-                    <td className="py-2 pr-4">
-                      <span className={`text-xs font-medium ${u.is_verified ? "text-success-text" : "text-risk-text"}`}>
-                        {u.is_verified ? "Yes" : "No"}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-4">
-                      <span className={`text-xs font-medium ${u.is_active ? "text-success-text" : "text-text-muted"}`}>
-                        {u.is_active ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-4 text-text-muted text-xs">{formatDate(u.created_at)}</td>
-                    <td className="py-2">
-                      <button onClick={() => openDetail(u.id)}
-                        className="text-xs text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded min-h-[36px] px-1">
-                        View
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {usersQuery.error && (
+        <Card className="p-4 mb-4 border-risk-text/30 bg-risk-tint">
+          <p className="text-sm text-risk-text">
+            {usersQuery.error?.message || "Failed to load users."}
+          </p>
+        </Card>
+      )}
+
+      <DataTable
+        columns={columns}
+        data={filtered}
+        loading={usersQuery.isLoading}
+        emptyTitle="No users found"
+        meta={usersQuery.data?.meta}
+        onPageChange={setPage}
+      />
+
+      {/* User Detail Modal */}
+      <Modal
+        open={selectedId != null}
+        onClose={() => setSelectedId(null)}
+        title="User Details"
+      >
+        {detailQuery.isLoading || !user ? (
+          <div className="space-y-3 py-2">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-4 w-64" />
           </div>
-          {meta && meta.totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6">
-              <Button variant="secondary" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>Previous</Button>
-              <span className="text-sm text-text-muted">Page {meta.page} of {meta.totalPages}</span>
-              <Button variant="secondary" size="sm" onClick={() => setPage(p => p + 1)} disabled={page >= meta.totalPages}>Next</Button>
+        ) : detailQuery.error ? (
+          <p className="text-sm text-risk-text">
+            {detailQuery.error?.message || "Failed to load user details."}
+          </p>
+        ) : (
+          <div className="space-y-4">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              <dt className="text-text-muted">Name</dt>
+              <dd className="text-text font-medium">{user.name}</dd>
+              <dt className="text-text-muted">Email</dt>
+              <dd className="text-text font-medium break-all">{user.email}</dd>
+              <dt className="text-text-muted">Phone</dt>
+              <dd className="text-text font-medium">{user.phone || "—"}</dd>
+              <dt className="text-text-muted">Role</dt>
+              <dd className="text-text font-medium capitalize">{user.role}</dd>
+              <dt className="text-text-muted">Verified</dt>
+              <dd className="text-text font-medium">{user.is_verified ? "Yes" : "No"}</dd>
+              <dt className="text-text-muted">Active</dt>
+              <dd className="text-text font-medium">{user.is_active ? "Yes" : "No"}</dd>
+              <dt className="text-text-muted">Joined</dt>
+              <dd className="text-text font-medium">{formatDate(user.created_at)}</dd>
+              <dt className="text-text-muted">Last login</dt>
+              <dd className="text-text font-medium">{formatDate(user.last_login_at) || "Never"}</dd>
+            </dl>
+            <div className="flex flex-wrap gap-3 pt-2">
+              {user.is_active ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setConfirmToggle({ user, activate: false })}
+                >
+                  Deactivate
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setConfirmToggle({ user, activate: true })}
+                >
+                  Activate
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" onClick={() => setSelectedId(null)}>
+                Close
+              </Button>
             </div>
-          )}
-        </>
-      )}
+          </div>
+        )}
+      </Modal>
 
-      {detail && (
-        <Modal open onClose={() => setDetail(null)} title="User detail">
-          {detail._loading ? (
-            <div className="space-y-3 py-2"><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-64" /></div>
-          ) : (
-            <div className="space-y-4">
-              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-                {[
-                  ["Name", detail.name],
-                  ["Email", detail.email],
-                  ["Phone", detail.phone || "—"],
-                  ["Role", <span className="capitalize">{detail.role}</span>],
-                  ["Verified", detail.is_verified ? "Yes" : "No"],
-                  ["Active", detail.is_active ? "Yes" : "No"],
-                  ["Joined", formatDate(detail.created_at)],
-                  ["Last login", formatDate(detail.last_login_at) || "Never"],
-                ].map(([k, v]) => (
-                  <><dt key={`dt-${k}`} className="text-text-muted">{k}</dt><dd key={`dd-${k}`} className="text-text font-medium">{v}</dd></>
-                ))}
-              </dl>
-              <div className="flex gap-3 flex-wrap pt-2">
-                {!detail.is_active && (
-                  <Button variant="primary" size="sm" onClick={() => toggle(detail, true)}>Activate</Button>
-                )}
-                {detail.is_active && (
-                  <Button variant="secondary" size="sm" onClick={() => toggle(detail, false)}>Deactivate</Button>
-                )}
-                <Button variant="ghost" onClick={() => setDetail(null)}>Close</Button>
-              </div>
-            </div>
-          )}
-        </Modal>
-      )}
+      <ConfirmModal
+        open={Boolean(confirmToggle)}
+        onClose={() => !toggleMutation.isPending && setConfirmToggle(null)}
+        onConfirm={() =>
+          toggleMutation.mutate({
+            id: confirmToggle.user.id,
+            activate: confirmToggle.activate,
+          })
+        }
+        loading={toggleMutation.isPending}
+        variant={confirmToggle?.activate ? "primary" : "secondary"}
+        title={confirmToggle?.activate ? "Activate user?" : "Deactivate user?"}
+        description={
+          confirmToggle?.activate
+            ? `Restore account access for ${confirmToggle?.user?.name}.`
+            : `Revoke account access for ${confirmToggle?.user?.name}. They will no longer be able to sign in.`
+        }
+        confirmLabel={confirmToggle?.activate ? "Activate" : "Deactivate"}
+      />
     </main>
   );
 }

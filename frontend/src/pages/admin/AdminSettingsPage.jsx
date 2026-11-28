@@ -1,73 +1,97 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
-import { formatDate } from "../../lib/format";
-import { Button, EmptyState, Field, Skeleton, useToast } from "../../components/ui";
-import { ProgressBar } from "../../components/ui";
+import { formatDate, formatInrPaise } from "../../lib/format";
+import { Button, Card, ConfirmModal, DataTable, Skeleton, useToast } from "../../components/ui";
 
-const RUBRIC_KEYS = ["traction", "team", "market", "funding_history", "future_planning", "product", "ask_realism"];
+const TABS = ["settings", "audit"];
+const RUBRIC_KEYS = [
+  "traction",
+  "team",
+  "market",
+  "funding_history",
+  "future_planning",
+  "product",
+  "ask_realism",
+];
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState(null);
-  const [form, setForm] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [auditLogs, setAuditLogs] = useState([]);
-  const [auditMeta, setAuditMeta] = useState(null);
+  const [tab, setTab] = useState("settings");
   const [auditPage, setAuditPage] = useState(1);
-  const [auditLoading, setAuditLoading] = useState(true);
+  const [form, setForm] = useState(null);
+  const [confirmSave, setConfirmSave] = useState(false);
+  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const abortRef = useRef(null);
-  const auditAbortRef = useRef(null);
+
+  const settingsQuery = useQuery({
+    queryKey: ["admin", "settings"],
+    queryFn: async () => {
+      const res = await api.get("/admin/settings");
+      if (res.error) throw res.error;
+      return res.data;
+    },
+  });
 
   useEffect(() => {
-    if (abortRef.current) abortRef.current.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    setLoading(true);
-
-    api.get("/admin/settings").then(({ data, error: e }) => {
-      if (ctrl.signal.aborted) return;
-      if (e) { setError(e.message || "Failed to load settings."); return; }
-      setSettings(data);
+    if (settingsQuery.data) {
       setForm({
-        premium_threshold: data.premium_threshold,
-        monthly_price_inr: data.monthly_price_inr,
-        annual_price_inr: data.annual_price_inr,
-        rubric_weights: { ...data.rubric_weights },
+        premium_threshold: settingsQuery.data.premium_threshold,
+        monthly_price_inr: settingsQuery.data.monthly_price_inr,
+        annual_price_inr: settingsQuery.data.annual_price_inr,
+        rubric_weights: { ...settingsQuery.data.rubric_weights },
       });
-    }).finally(() => { if (!ctrl.signal.aborted) setLoading(false); });
+    }
+  }, [settingsQuery.data]);
 
-    return () => ctrl.abort();
-  }, []);
+  const auditQuery = useQuery({
+    queryKey: ["admin", "audit-logs", auditPage],
+    enabled: tab === "audit",
+    queryFn: async () => {
+      const res = await api.get(`/admin/audit-logs?page=${auditPage}&limit=20`);
+      if (res.error) throw res.error;
+      return { items: res.data ?? [], meta: res.meta ?? null };
+    },
+  });
 
-  const loadAudit = useCallback(() => {
-    if (auditAbortRef.current) auditAbortRef.current.abort();
-    const ctrl = new AbortController();
-    auditAbortRef.current = ctrl;
-    setAuditLoading(true);
+  const saveMutation = useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.put("/admin/settings", payload);
+      if (res.error) throw res.error;
+      return res.data;
+    },
+    onSuccess: (data) => {
+      setConfirmSave(false);
+      queryClient.setQueryData(["admin", "settings"], data);
+      queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
+      toast({ message: "Platform settings saved.", variant: "success" });
+    },
+    onError: (err) => {
+      toast({ message: err?.message || "Failed to save settings.", variant: "error" });
+    },
+  });
 
-    api.get(`/admin/audit-logs?page=${auditPage}&limit=20`).then(({ data, meta: m, error: e }) => {
-      if (ctrl.signal.aborted) return;
-      if (!e) { setAuditLogs(data ?? []); setAuditMeta(m); }
-    }).finally(() => { if (!ctrl.signal.aborted) setAuditLoading(false); });
+  const weightSum = form?.rubric_weights
+    ? Object.values(form.rubric_weights).reduce((s, v) => s + (Number(v) || 0), 0)
+    : 0;
+  const sumOk = Math.abs(weightSum - 100) <= 0.01;
+  const thresholdNum = Number(form?.premium_threshold);
+  const thresholdOk = !Number.isNaN(thresholdNum) && thresholdNum >= 0 && thresholdNum <= 100;
 
-    return () => ctrl.abort();
-  }, [auditPage]);
-
-  useEffect(() => { loadAudit(); }, [loadAudit]);
-
-  function weightSum() {
-    if (!form?.rubric_weights) return 0;
-    return Object.values(form.rubric_weights).reduce((s, v) => s + (Number(v) || 0), 0);
+  function handleSaveRequest(e) {
+    e.preventDefault();
+    if (!sumOk) {
+      toast({ message: `Rubric weights must sum to 100 (currently ${weightSum}).`, variant: "error" });
+      return;
+    }
+    if (!thresholdOk) {
+      toast({ message: "Premium threshold must be between 0 and 100.", variant: "error" });
+      return;
+    }
+    setConfirmSave(true);
   }
 
-  async function handleSave() {
-    if (Math.abs(weightSum() - 100) > 0.01) {
-      toast({ message: `Rubric weights must sum to 100 (currently ${weightSum()}).`, variant: "error" }); return;
-    }
-    setSaving(true);
-    const { data, error: e } = await api.put("/admin/settings", {
+  function confirmAndSave() {
+    saveMutation.mutate({
       premium_threshold: Number(form.premium_threshold),
       monthly_price_inr: Number(form.monthly_price_inr),
       annual_price_inr: Number(form.annual_price_inr),
@@ -75,121 +99,184 @@ export default function AdminSettingsPage() {
         Object.entries(form.rubric_weights).map(([k, v]) => [k, Number(v)])
       ),
     });
-    setSaving(false);
-    if (e) { toast({ message: e.message || "Failed to save.", variant: "error" }); return; }
-    setSettings(data);
-    toast({ message: "Settings saved.", variant: "success" });
   }
 
-  function setWeight(key, val) {
-    setForm(f => ({ ...f, rubric_weights: { ...f.rubric_weights, [key]: val } }));
-  }
-
-  const sum = form ? weightSum() : 0;
-  const sumOk = Math.abs(sum - 100) <= 0.01;
+  const auditColumns = [
+    {
+      key: "created_at",
+      header: "Date",
+      render: (log) => <span className="text-xs text-text-muted">{formatDate(log.created_at)}</span>,
+    },
+    { key: "actor_user_id", header: "Actor ID" },
+    {
+      key: "action",
+      header: "Action",
+      render: (log) => <span className="font-medium text-text">{log.action}</span>,
+    },
+    {
+      key: "entity",
+      header: "Entity",
+      render: (log) => <span className="capitalize text-text-muted">{log.entity}</span>,
+    },
+    { key: "entity_id", header: "Entity ID" },
+  ];
 
   return (
-    <main className="max-w-3xl mx-auto px-4 py-8 space-y-10">
-      <h1 className="text-2xl font-semibold text-text">Platform Settings</h1>
+    <main className="max-w-4xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-semibold text-text mb-6">Platform Settings</h1>
 
-      {error && <p className="text-sm text-risk-text">{error}</p>}
+      <div className="flex gap-1 mb-6 border-b border-border-soft" role="tablist">
+        {TABS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={`px-4 py-2.5 min-h-[44px] text-sm font-medium capitalize border-b-2 -mb-px transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              tab === t
+                ? "border-primary text-primary"
+                : "border-transparent text-text-muted hover:text-text"
+            }`}
+          >
+            {t === "audit" ? "Audit logs" : "Settings"}
+          </button>
+        ))}
+      </div>
 
-      {loading || !form ? (
-        <div className="space-y-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded" />)}
-        </div>
-      ) : (
-        <section className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="pt" className="text-xs text-text-muted block mb-1">Premium threshold (score)</label>
-              <input id="pt" type="number" min={0} max={100} value={form.premium_threshold}
-                onChange={e => setForm(f => ({ ...f, premium_threshold: e.target.value }))}
-                className="w-full border border-border rounded px-3 py-2 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </div>
-            <div>
-              <label htmlFor="mp" className="text-xs text-text-muted block mb-1">Monthly price (paise)</label>
-              <input id="mp" type="number" min={0} value={form.monthly_price_inr}
-                onChange={e => setForm(f => ({ ...f, monthly_price_inr: e.target.value }))}
-                className="w-full border border-border rounded px-3 py-2 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </div>
-            <div>
-              <label htmlFor="ap" className="text-xs text-text-muted block mb-1">Annual price (paise)</label>
-              <input id="ap" type="number" min={0} value={form.annual_price_inr}
-                onChange={e => setForm(f => ({ ...f, annual_price_inr: e.target.value }))}
-                className="w-full border border-border rounded px-3 py-2 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </div>
+      {tab === "settings" ? (
+        settingsQuery.error ? (
+          <Card className="p-4 border-risk-text/30 bg-risk-tint">
+            <p className="text-sm text-risk-text">
+              {settingsQuery.error?.message || "Failed to load settings."}
+            </p>
+          </Card>
+        ) : settingsQuery.isLoading || !form ? (
+          <div className="space-y-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full rounded" />
+            ))}
           </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-text">Rubric weights</p>
-              <span className={`text-xs font-medium ${sumOk ? "text-success-text" : "text-risk-text"}`}>
-                Sum: {sum} / 100
-              </span>
-            </div>
-            <div className="space-y-2">
-              {RUBRIC_KEYS.map(key => (
-                <div key={key} className="flex items-center gap-3">
-                  <label htmlFor={`w-${key}`} className="text-xs text-text-muted w-32 capitalize shrink-0">
-                    {key.replace(/_/g, " ")}
+        ) : (
+          <form onSubmit={handleSaveRequest} className="space-y-6 max-w-2xl">
+            <Card className="p-5 space-y-4">
+              <h2 className="text-base font-semibold text-text">Scoring &amp; Pricing</h2>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="pt" className="text-xs text-text-muted block mb-1">
+                    Premium threshold (0–100)
                   </label>
-                  <input id={`w-${key}`} type="number" min={0} max={100}
-                    value={form.rubric_weights[key] ?? ""}
-                    onChange={e => setWeight(key, e.target.value)}
-                    className="w-20 border border-border rounded px-2 py-1 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+                  <input
+                    id="pt"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.premium_threshold}
+                    onChange={(e) => setForm((f) => ({ ...f, premium_threshold: e.target.value }))}
+                    className="w-full border border-border rounded px-3 py-2 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
+                <div>
+                  <label htmlFor="mp" className="text-xs text-text-muted block mb-1">
+                    Monthly price (paise)
+                  </label>
+                  <input
+                    id="mp"
+                    type="number"
+                    min={0}
+                    value={form.monthly_price_inr}
+                    onChange={(e) => setForm((f) => ({ ...f, monthly_price_inr: e.target.value }))}
+                    className="w-full border border-border rounded px-3 py-2 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                  <p className="text-[11px] text-text-muted mt-1">
+                    {formatInrPaise(form.monthly_price_inr) || "—"}
+                  </p>
+                </div>
+                <div>
+                  <label htmlFor="ap" className="text-xs text-text-muted block mb-1">
+                    Annual price (paise)
+                  </label>
+                  <input
+                    id="ap"
+                    type="number"
+                    min={0}
+                    value={form.annual_price_inr}
+                    onChange={(e) => setForm((f) => ({ ...f, annual_price_inr: e.target.value }))}
+                    className="w-full border border-border rounded px-3 py-2 text-sm text-text bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                  <p className="text-[11px] text-text-muted mt-1">
+                    {formatInrPaise(form.annual_price_inr) || "—"}
+                  </p>
+                </div>
+              </div>
+            </Card>
 
-          <Button variant="primary" onClick={handleSave} loading={saving}>Save settings</Button>
-        </section>
+            <Card className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold text-text">Rubric Weights</h2>
+                <span className={`text-xs font-semibold tabular-nums ${sumOk ? "text-success-text" : "text-risk-text"}`}>
+                  Sum: {weightSum} / 100
+                </span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {RUBRIC_KEYS.map((key) => (
+                  <div key={key} className="flex items-center justify-between gap-3">
+                    <label htmlFor={`w-${key}`} className="text-xs text-text capitalize">
+                      {key.replace(/_/g, " ")}
+                    </label>
+                    <input
+                      id={`w-${key}`}
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={form.rubric_weights[key] ?? ""}
+                      onChange={(e) =>
+                        setForm((f) => ({
+                          ...f,
+                          rubric_weights: { ...f.rubric_weights, [key]: e.target.value },
+                        }))
+                      }
+                      className="w-24 border border-border rounded px-2.5 py-1.5 text-sm text-text bg-surface tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    />
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Button type="submit" variant="primary" disabled={!sumOk || !thresholdOk}>
+              Save settings
+            </Button>
+          </form>
+        )
+      ) : (
+        <>
+          {auditQuery.error && (
+            <Card className="p-4 mb-4 border-risk-text/30 bg-risk-tint">
+              <p className="text-sm text-risk-text">
+                {auditQuery.error?.message || "Failed to load audit logs."}
+              </p>
+            </Card>
+          )}
+          <DataTable
+            columns={auditColumns}
+            data={auditQuery.data?.items ?? []}
+            loading={auditQuery.isLoading}
+            emptyTitle="No audit logs"
+            meta={auditQuery.data?.meta}
+            onPageChange={setAuditPage}
+          />
+        </>
       )}
 
-      {/* Audit logs */}
-      <section>
-        <h2 className="text-lg font-semibold text-text mb-4">Audit Log</h2>
-        {auditLoading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-10 w-full rounded" />)}
-          </div>
-        ) : auditLogs.length === 0 ? (
-          <EmptyState title="No audit logs" />
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse min-w-[500px]">
-                <thead>
-                  <tr className="border-b border-border-soft">
-                    {["Date", "Actor", "Action", "Entity", "Entity ID"].map(h => (
-                      <th key={h} className="text-left py-2 pr-4 text-text-muted font-medium">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {auditLogs.map(log => (
-                    <tr key={log.id} className="border-b border-border-soft">
-                      <td className="py-2 pr-4 text-text-muted text-xs">{formatDate(log.created_at)}</td>
-                      <td className="py-2 pr-4 text-text">{log.actor_user_id}</td>
-                      <td className="py-2 pr-4 text-text">{log.action}</td>
-                      <td className="py-2 pr-4 text-text-muted text-xs capitalize">{log.entity}</td>
-                      <td className="py-2 text-text-muted text-xs">{log.entity_id}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {auditMeta && auditMeta.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4">
-                <Button variant="secondary" size="sm" onClick={() => setAuditPage(p => Math.max(1, p - 1))} disabled={auditPage === 1}>Previous</Button>
-                <span className="text-sm text-text-muted">Page {auditMeta.page} of {auditMeta.totalPages}</span>
-                <Button variant="secondary" size="sm" onClick={() => setAuditPage(p => p + 1)} disabled={auditPage >= auditMeta.totalPages}>Next</Button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
+      <ConfirmModal
+        open={confirmSave}
+        onClose={() => !saveMutation.isPending && setConfirmSave(false)}
+        onConfirm={confirmAndSave}
+        loading={saveMutation.isPending}
+        title="Save platform settings?"
+        description="Updated rubric weights, thresholds, and subscription prices take effect immediately."
+        confirmLabel="Save settings"
+      />
     </main>
   );
 }

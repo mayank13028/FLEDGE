@@ -10,3 +10,5 @@ export { EmptyState } from "./EmptyState";
 export { ToastProvider, useToast } from "./Toast";
 export { Modal } from "./Modal";
 export { ProgressBar } from "./ProgressBar";
+export { DataTable } from "./DataTable";
+export { ConfirmModal } from "./ConfirmModal";
