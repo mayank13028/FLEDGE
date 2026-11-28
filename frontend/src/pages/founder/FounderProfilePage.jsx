@@ -54,7 +54,7 @@ const WEIGHTED_FIELDS = [
   { key: "ask_amount", label: "Ask amount", weight: 6, section: "funding" },
   { key: "equity_offered", label: "Equity offered", weight: 4, section: "funding" },
   { key: "use_of_funds", label: "Use of funds", weight: 5, section: "funding" },
-  { key: "shareholding", label: "Shareholding", weight: 5, section: "funding" },
+  { key: "shareholding", label: "Shareholding", weight: 5, section: "shareholding" },
   { key: "roadmap_1y", label: "1-year roadmap", weight: 6, section: "roadmap" },
   { key: "roadmap_3y", label: "3-year roadmap", weight: 6, section: "roadmap" },
   { key: "growth_plan", label: "Growth plan", weight: 6, section: "roadmap" },
@@ -129,6 +129,47 @@ const EMPTY_FORM = {
   video_url: "",
   funding_history: [],
   shareholding: [],
+};
+
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+const DEMO_PROFILE = {
+  ...EMPTY_FORM,
+  company_name: "Kaveri Demo Logistics",
+  tagline: "Fictional cold-chain routing for tier-2 agri mandis",
+  sector: "agritech",
+  stage: "mvp",
+  location: "Bengaluru, Karnataka",
+  founded_on: "2024-04-15",
+  website: "https://demo-kaveri.example.com",
+  problem:
+    "Smallholder produce loses value in transit due to fragmented cold-storage scheduling and unpredictable mandi wait times.",
+  solution:
+    "Modular solar-assisted cold hubs paired with shared route dispatch for regional farmer producer organisations.",
+  target_market:
+    "Farmer producer organisations and mandi aggregators across Karnataka and Maharashtra.",
+  business_model:
+    "Per-crate storage subscription combined with a flat per-trip route dispatch fee.",
+  revenue: "240000000",
+  users_count: "140",
+  team_size: "8",
+  ask_amount: "1500000000",
+  equity_offered: "10",
+  use_of_funds:
+    "Deploy 6 modular cold hubs, fleet telemetry hardware, and 18 months of operations runway.",
+  roadmap_1y:
+    "Commission 6 hubs across 3 mandi corridors and onboard 500 active growers.",
+  roadmap_3y:
+    "Expand to 35 hubs across southern India with positive hub-level EBITDA.",
+  growth_plan:
+    "Partner with state agri-marketing boards and regional cooperative federations.",
+  competitors:
+    "Traditional diesel cold-storage operators and unorganized reefer fleets.",
+  shareholding: [
+    { holder_name: "Ananya Rao (Demo Founder)", percentage: "65" },
+    { holder_name: "Vikram Nair (Demo Co-founder)", percentage: "25" },
+    { holder_name: "ESOP Pool (Demo)", percentage: "10" },
+  ],
 };
 
 function toFormState(data) {
@@ -351,7 +392,7 @@ function validateAndBuildPayload(form) {
 }
 
 function formatUploadError(err, rule) {
-  if (!err) return "Upload failed. Please try again.";
+  if (!err) return "Upload isn't available right now. This is optional, you can continue.";
   if (err.code === "ABORTED") return "Upload cancelled.";
   if (err.code === "RATE_LIMIT") {
     return "Upload rate limit reached (8 per minute). Please wait a minute and try again.";
@@ -362,10 +403,57 @@ function formatUploadError(err, rule) {
   if (err.code === "INVALID_FILE") {
     return `${err.message || "Unsupported file content."} (${rule.hint})`;
   }
-  if (err.code === "NETWORK_ERROR") {
-    return "Network error or upload timed out. Check your connection and try again.";
+  if (
+    err.code === "NETWORK_ERROR" ||
+    err.code === "STORAGE_UNAVAILABLE" ||
+    err.code === "INTERNAL_ERROR" ||
+    /^HTTP_5\d\d$/.test(err.code || "") ||
+    /unexpected server error/i.test(err.message || "")
+  ) {
+    return "Upload isn't available right now. This is optional, you can continue.";
   }
-  return err.message || "Upload failed. Please try again.";
+  return err.message || "Upload isn't available right now. This is optional, you can continue.";
+}
+
+function SubmitDisabledReason({ canSubmit, isLocked, dirty, missingRequired, onJump }) {
+  if (canSubmit) return null;
+
+  if (isLocked) {
+    return (
+      <p className="text-xs text-text-muted">Under review</p>
+    );
+  }
+
+  if (dirty) {
+    return (
+      <p className="text-xs text-text-muted">Save your changes first</p>
+    );
+  }
+
+  if (missingRequired.length > 0) {
+    return (
+      <p className="text-xs text-text-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span>
+          {missingRequired.length} required{" "}
+          {missingRequired.length === 1 ? "field" : "fields"} missing:
+        </span>
+        {missingRequired.map((f, idx) => (
+          <span key={f.key} className="inline-flex items-center">
+            <button
+              type="button"
+              onClick={() => onJump(f.section)}
+              className="font-medium text-primary hover:underline"
+            >
+              {f.label}
+            </button>
+            {idx < missingRequired.length - 1 && <span>,</span>}
+          </span>
+        ))}
+      </p>
+    );
+  }
+
+  return null;
 }
 
 function FileUploadControl({
@@ -724,24 +812,52 @@ export default function FounderProfilePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={isLocked}
-            loading={saveMutation.isPending}
-            onClick={handleSave}
-          >
-            Save Profile
-          </Button>
-          <Button
-            type="button"
-            variant="cta"
-            disabled={!canSubmit}
-            onClick={() => setSubmitModalOpen(true)}
-          >
-            Submit for AI Review
-          </Button>
+        <div className="flex flex-col sm:items-end gap-1.5">
+          <div className="flex flex-wrap items-center gap-3">
+            {DEMO_MODE && !isLocked && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setForm({
+                    ...DEMO_PROFILE,
+                    shareholding: DEMO_PROFILE.shareholding.map((r) => ({ ...r })),
+                  });
+                  setFieldErrors({});
+                  setFormError("");
+                  setDirty(true);
+                  toast("Demo data filled. Click Save Profile to save.", "default");
+                }}
+              >
+                Fill demo data
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isLocked}
+              loading={saveMutation.isPending}
+              onClick={handleSave}
+            >
+              Save Profile
+            </Button>
+            <Button
+              type="button"
+              variant="cta"
+              disabled={!canSubmit}
+              onClick={() => setSubmitModalOpen(true)}
+            >
+              Submit for AI Review
+            </Button>
+          </div>
+          <SubmitDisabledReason
+            canSubmit={canSubmit}
+            isLocked={isLocked}
+            dirty={dirty}
+            missingRequired={missingRequired}
+            onJump={jumpToSection}
+          />
         </div>
       </div>
 
@@ -1109,7 +1225,7 @@ export default function FounderProfilePage() {
           </Field>
 
           {/* Shareholding rows */}
-          <div className="flex flex-col gap-3 pt-2 border-t border-border-soft">
+          <div id="section-shareholding" className="flex flex-col gap-3 pt-2 border-t border-border-soft scroll-mt-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-text">
@@ -1395,23 +1511,32 @@ export default function FounderProfilePage() {
         </Card>
 
         {/* Bottom Save / Submit bar */}
-        <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={isLocked}
-            loading={saveMutation.isPending}
-          >
-            Save Profile
-          </Button>
-          <Button
-            type="button"
-            variant="cta"
-            disabled={!canSubmit}
-            onClick={() => setSubmitModalOpen(true)}
-          >
-            Submit for AI Review
-          </Button>
+        <div className="flex flex-col sm:items-end gap-1.5 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={isLocked}
+              loading={saveMutation.isPending}
+            >
+              Save Profile
+            </Button>
+            <Button
+              type="button"
+              variant="cta"
+              disabled={!canSubmit}
+              onClick={() => setSubmitModalOpen(true)}
+            >
+              Submit for AI Review
+            </Button>
+          </div>
+          <SubmitDisabledReason
+            canSubmit={canSubmit}
+            isLocked={isLocked}
+            dirty={dirty}
+            missingRequired={missingRequired}
+            onJump={jumpToSection}
+          />
         </div>
       </form>
 
