@@ -7,6 +7,7 @@
   --primary-dark: #004d78;
   --primary-tint: #e6f1f8;
   --navy: #0b2a3f;
+  --navy-700: #123650;
   --navy-dark: #071e2e;
   --navy-muted: #b8c7d0;
   --surface: #ffffff;
@@ -39,6 +40,7 @@
   --color-primary-dark: var(--primary-dark);
   --color-primary-tint: var(--primary-tint);
   --color-navy: var(--navy);
+  --color-navy-700: var(--navy-700);
   --color-navy-dark: var(--navy-dark);
   --color-navy-muted: var(--navy-muted);
   --color-surface: var(--surface);
@@ -167,4 +169,11 @@ input, textarea {
       animation-range: entry 0% cover 25%;
     }
   }
+}
+
+.public-loader { min-height: 45vh; display: grid; place-items: center; }
+.public-loader i { width: 16px; height: 38px; border: 2px solid var(--primary); border-radius: 95% 0 95% 0; transform: rotate(22deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .public-loader i { animation: feather-drift 1.3s ease-in-out infinite alternate; }
+  @keyframes feather-drift { to { transform: translateY(5px) rotate(36deg); } }
 }

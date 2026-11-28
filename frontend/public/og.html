@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>FLEDGE social preview</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--navy); color: var(--surface); font-family: Arial, sans-serif; padding: 60px 64px; }
+header { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: bold; }
+main { display: grid; grid-template-columns: 57% 43%; align-items: center; height: 440px; }
+h1 { margin: 0; font-size: 62px; line-height: 1.02; letter-spacing: -2px; }
+em { color: var(--premium); font-style: normal; }
+footer { border-top: 1px solid var(--navy-muted); padding-top: 16px; font-size: 20px; color: var(--navy-muted); }
+</style></head><body>
+<header><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke-width="6" stroke-linecap="round"><path stroke="currentColor" d="M14 42V12 M14 26L31 21"/><path stroke="var(--premium)" d="M14 12L38 6"/></svg>FLEDGE</header>
+<main><h1>Seven criteria.<br><em>One honest score.</em><br>Contact only<br>by consent.</h1>
+<svg viewBox="0 0 450 340" aria-label="Example score of 77 out of 100">
+<defs><path id="blade" d="M0 0 Q-32 -103 0 -184 Q32 -103 0 0Z"/></defs>
+<g transform="translate(225 245)"><g fill="none" stroke="currentColor" opacity=".12"><circle r="115"/><circle r="173"/><circle r="224"/></g>
+<use href="#blade" transform="rotate(-72)" fill="var(--ai-bg)"/><use href="#blade" transform="rotate(-48)" fill="var(--premium)"/><use href="#blade" transform="rotate(-24)" fill="var(--accent)"/><use href="#blade" fill="var(--ai-bg)"/><use href="#blade" transform="rotate(24)" fill="var(--premium)"/><use href="#blade" transform="rotate(48)" fill="var(--accent)"/><use href="#blade" transform="rotate(72)" fill="var(--ai-bg)"/>
+<circle r="43" fill="var(--navy-700)" stroke="var(--premium)" stroke-width="2"/><text text-anchor="middle" fill="currentColor" font-size="34" y="4">77</text><text text-anchor="middle" fill="var(--premium)" font-size="13" y="22">/ 100</text></g></svg></main>
+<footer>Startup evaluation &amp; investor discovery · Example evaluation</footer>
+<script type="module">
+// Read the same tokens as the landing page, both from the source tree and on the deployed site.
+const css = document.createElement("link");
+css.rel = "stylesheet";
+if (location.protocol === "file:") {
+  css.href = "../src/index.css";
+} else {
+  const homepage = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+  css.href = homepage.querySelector('link[rel="stylesheet"]')?.getAttribute("href") || "/src/index.css";
+}
+document.head.prepend(css);
+</script></body></html>

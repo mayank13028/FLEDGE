@@ -9,8 +9,8 @@ import {
   Lock,
   Mail,
   Phone,
-  ShieldCheck,
   Unlock,
+  ShieldCheck,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { api } from "../../lib/api";
@@ -19,6 +19,9 @@ import { Badge, Button, Card, Section, Skeleton } from "../../components/ui";
 import { CategoryBadge, LockedOverlay } from "../../components/domain";
 import { FeatherFan } from "../../components/domain/FeatherFan";
 import { FeatherDivider } from "../../components/domain/FeatherDivider";
+
+import { WhyFledge, ScrollStory, DemoAccess } from "./LandingFeatures";
+import "./landing.css";
 
 const RUBRIC = [
   { label: "Traction", weight: 20, segCls: "bg-navy text-white", swatchCls: "bg-navy" },
@@ -145,7 +148,11 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [hydrated, setHydrated] = useState(false);
   const [howTab, setHowTab] = useState("founder");
+
+
   const [consentStep, setConsentStep] = useState(0);
+  const activeConsent = CONSENT_STEPS[consentStep];
+  const isContactRevealed = consentStep === 2;
 
   // Defer public data fetches until after first paint
   useEffect(() => {
@@ -165,35 +172,29 @@ export default function LandingPage() {
 
   const plans = plansQuery.data ?? [];
   const showPricing = plansQuery.isPending || plans.length > 0;
-  const activeConsent = CONSENT_STEPS[consentStep];
-  const isContactRevealed = consentStep === 2;
+
+
 
   return (
     <main className="bg-surface text-text">
       {/* 1. Hero (navy) */}
       <Section
         tone="navy"
-        className="hero-dot-bg"
-        innerClassName="pt-10 pb-12 sm:pt-14 sm:pb-14"
+        innerClassName="hero-inner"
       >
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div className="md:col-span-6">
-            <p className="text-sm font-medium text-ai-bg">
-              fledge (verb): to grow the feathers needed to fly
-            </p>
-            <h1 className="mt-3 text-[clamp(2.5rem,4.5vw,3.75rem)] font-bold tracking-[-0.02em] leading-[1.05] text-white">
-              Structured startup evaluation and consent-first investor discovery
+        <div className="landing-hero">
+          <div>
+            <h1 className="hero-title">
+              Seven criteria. <span>One honest score.</span> <span className="hero-consent">Contact only by consent.</span>
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-navy-muted leading-relaxed max-w-xl">
-              Founders submit verified profiles scored against a transparent 7-criteria
-              rubric. Approved investors discover Normal startups free or unlock Premium
-              opportunities, with contact details revealed only on mutual acceptance.
+            <p className="hero-subline">
+              Founders get a transparent evaluation. Investors discover them, and contact details are shared only when the founder accepts.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
                 to="/signup"
                 state={{ role: "founder" }}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md bg-cta text-ink border border-ink text-sm font-semibold hover:bg-premium transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md bg-primary text-white border border-white/20 text-sm font-semibold hover:bg-primary-dark transition-colors"
               >
                 Apply as a Founder
                 <ArrowRight size={16} aria-hidden="true" />
@@ -208,8 +209,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="md:col-span-6">
-            <FeatherFan tone="dark" />
+          <div className="min-w-0">
+            <FeatherFan />
           </div>
         </div>
       </Section>
@@ -299,8 +300,10 @@ export default function LandingPage() {
         </div>
       </Section>
 
+      <WhyFledge />
+
       {/* 4. AI Rubric (ai band) */}
-      <FeatherDivider variant="sweep" from="primary-tint" to="ai" flip />
+      <FeatherDivider variant="sweep" from="white" to="ai" flip />
       <Section tone="ai" innerClassName="py-12 sm:py-16">
         <div className="scroll-reveal">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -354,8 +357,10 @@ export default function LandingPage() {
         </div>
       </Section>
 
+      <FeatherDivider from="ai" to="cream" />
+      <ScrollStory />
+
       {/* 5. Consent flow (cream band) */}
-      <FeatherDivider variant="sweep" from="ai" to="cream" />
       <Section tone="cream" innerClassName="py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center scroll-reveal">
           <div className="lg:col-span-6">
@@ -665,6 +670,8 @@ export default function LandingPage() {
       ) : (
         <FeatherDivider variant="sweep" from="premium" to="muted" flip />
       )}
+
+      {import.meta.env.VITE_DEMO_MODE === "true" && <DemoAccess />}
 
       {/* 8. FAQ (--surface-muted) */}
       <Section tone="muted" innerClassName="py-12 sm:py-16">

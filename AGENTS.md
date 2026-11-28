@@ -24,7 +24,7 @@ Layout: backend = /backend; ai-module = /ai-module; frontend = /frontend; API co
 - Send only fields defined in FRONTEND_CONTRACT.md; validate client-side before sending.
 - Read `FRONTEND_CONTRACT.md` before building any screen.
 - Palette is LOCKED as CSS vars (Sanzo Wada combos 192 + 213) — no hex literals outside `index.css`:
-  - Base: `--primary #005b8d`; `--primary-dark #004d78`; `--primary-tint #e6f1f8`; `--navy #0b2a3f`; `--navy-muted #b8c7d0`; `--surface #ffffff`; `--surface-muted #f5f7f7`; `--text #34454c`; `--text-muted #4a5c64`; `--border #a2b0ad`; `--border-soft #edf0ef`.
+  - Base: `--primary #005b8d`; `--primary-dark #004d78`; `--primary-tint #e6f1f8`; `--navy #0b2a3f`; `--navy-700 #123650` (surface on navy); `--navy-muted #b8c7d0`; `--surface #ffffff`; `--surface-muted #f5f7f7`; `--text #34454c`; `--text-muted #4a5c64`; `--border #a2b0ad`; `--border-soft #edf0ef`.
   - Premium/Investor: `--premium #fdbf68`; `--ink #4b3317`; `--premium-slate #70727c`; `--premium-tint #fff5e8`.
   - AI/Founder: `--ai-bg #a7d4e4`; `--accent #eea78c`; `--cta #ffdd00`.
   - Status: `--success-text #00705f`; `--success-tint #e6f8f5`; `--risk-text #a63a2f`; `--risk-tint #fdf0ef`.
