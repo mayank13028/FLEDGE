@@ -12,3 +12,4 @@ export { Modal } from "./Modal";
 export { ProgressBar } from "./ProgressBar";
 export { DataTable } from "./DataTable";
 export { ConfirmModal } from "./ConfirmModal";
+export { Section } from "./Section";

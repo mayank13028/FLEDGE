@@ -9,29 +9,29 @@ export default function PublicLayout() {
 
   return (
     <div className="min-h-screen bg-surface text-text flex flex-col">
-      <header className="border-b border-border bg-surface">
+      <header className="border-b border-white/20 bg-navy text-white">
         <nav
           aria-label="Primary"
           className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3"
         >
           <Link
             to="/"
-            className="inline-flex items-center min-h-[44px] rounded-md"
+            className="inline-flex items-center min-h-[44px] rounded-md focus-visible:outline-white"
           >
-            <Logo size={36} />
+            <Logo size={36} reversed />
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             {isAuthenticated ? (
               <>
                 <Link
                   to={roleHome(user?.role)}
-                  className="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-medium text-text hover:text-primary rounded-md"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-medium text-white hover:text-premium rounded-md focus-visible:outline-white"
                 >
                   Dashboard
                 </Link>
                 <Link
                   to="/settings"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-medium text-text hover:text-primary rounded-md"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-medium text-white hover:text-premium rounded-md focus-visible:outline-white"
                 >
                   Settings
                 </Link>
@@ -41,13 +41,13 @@ export default function PublicLayout() {
               <>
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-medium text-text hover:text-primary rounded-md"
+                  className="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-medium text-white hover:text-premium rounded-md focus-visible:outline-white"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
-                  className="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-medium rounded-md bg-primary text-white hover:bg-primary-dark"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-medium rounded-md border border-white/20 text-white hover:bg-white/10 transition-colors focus-visible:outline-white"
                 >
                   Sign Up
                 </Link>

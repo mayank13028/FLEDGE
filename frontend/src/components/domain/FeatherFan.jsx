@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { clsx } from "clsx";
 import { Badge, Card } from "../ui";
 import { CategoryBadge } from "./CategoryBadge";
 
@@ -7,56 +8,70 @@ const FEATHERS = [
     name: "Traction",
     score: 8.2,
     angle: -72,
-    fill: "var(--primary)",
-    stroke: "var(--primary-dark)",
+    lightFill: "var(--primary)",
+    lightStroke: "var(--primary-dark)",
+    darkFill: "var(--ai-bg)",
+    darkStroke: "var(--navy-muted)",
     reason: "14 active cold-storage hubs with steady month-over-month throughput.",
   },
   {
     name: "Team",
     score: 7.8,
     angle: -48,
-    fill: "var(--ai-bg)",
-    stroke: "var(--ink)",
+    lightFill: "var(--ai-bg)",
+    lightStroke: "var(--ink)",
+    darkFill: "var(--premium)",
+    darkStroke: "var(--ink)",
     reason: "Founders bring prior supply-chain operations and agri-commerce execution.",
   },
   {
     name: "Market",
     score: 8.0,
     angle: -24,
-    fill: "var(--premium)",
-    stroke: "var(--ink)",
+    lightFill: "var(--premium)",
+    lightStroke: "var(--ink)",
+    darkFill: "var(--accent)",
+    darkStroke: "var(--ink)",
     reason: "Addresses post-harvest perishability across tier-2 and tier-3 mandis.",
   },
   {
     name: "Funding history",
     score: 6.5,
     angle: 0,
-    fill: "var(--accent)",
-    stroke: "var(--ink)",
+    lightFill: "var(--accent)",
+    lightStroke: "var(--ink)",
+    darkFill: "var(--ai-bg)",
+    darkStroke: "var(--navy-muted)",
     reason: "Bootstrapped initial hubs; modest angel bridge leaves room for clean cap table.",
   },
   {
     name: "Future planning",
     score: 7.5,
     angle: 24,
-    fill: "var(--primary)",
-    stroke: "var(--primary-dark)",
+    lightFill: "var(--primary)",
+    lightStroke: "var(--primary-dark)",
+    darkFill: "var(--premium)",
+    darkStroke: "var(--ink)",
     reason: "1-year and 3-year expansion milestones tied directly to hub payback periods.",
   },
   {
     name: "Product",
     score: 8.4,
     angle: 48,
-    fill: "var(--ai-bg)",
-    stroke: "var(--ink)",
+    lightFill: "var(--ai-bg)",
+    lightStroke: "var(--ink)",
+    darkFill: "var(--accent)",
+    darkStroke: "var(--ink)",
     reason: "Solar-assisted modular units reduce grid dependency and spoilage.",
   },
   {
     name: "Ask realism",
     score: 7.4,
     angle: 72,
-    fill: "var(--premium)",
-    stroke: "var(--ink)",
+    lightFill: "var(--premium)",
+    lightStroke: "var(--ink)",
+    darkFill: "var(--ai-bg)",
+    darkStroke: "var(--navy-muted)",
     reason: "Capital ask aligns with equipment deployment and 18-month runway.",
   },
 ];
@@ -64,20 +79,47 @@ const FEATHERS = [
 const DEFAULT_SUMMARY =
   "Strong unit economics across 14 rural cold-storage hubs with clear use-of-funds milestones; working-capital cycle remains a watchpoint.";
 
-export function FeatherFan() {
+export function FeatherFan({ tone = "light" }) {
   const [activeIndex, setActiveIndex] = useState(null);
   const active = activeIndex !== null ? FEATHERS[activeIndex] : null;
+  const isDark = tone === "dark";
 
-  return (
-    <Card variant="premium" className="p-4 sm:p-5 flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2 border-b border-border-soft pb-2.5">
+  const wrapperClass = isDark
+    ? "rounded-xl bg-navy border border-white/20 p-4 sm:p-5 flex flex-col gap-3 text-white"
+    : "p-4 sm:p-5 flex flex-col gap-3";
+
+  const Inner = (
+    <>
+      <div
+        className={clsx(
+          "flex items-center justify-between gap-2 pb-2.5 border-b",
+          isDark ? "border-white/20" : "border-border-soft"
+        )}
+      >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-sm font-semibold text-ink truncate">
+          <span
+            className={clsx(
+              "text-sm font-semibold truncate",
+              isDark ? "text-white" : "text-ink"
+            )}
+          >
             Kaveri ColdChain
           </span>
-          <Badge>Example</Badge>
+          {isDark ? (
+            <span className="inline-flex items-center rounded-full border border-white/20 px-2 py-0.5 text-xs font-medium text-navy-muted leading-none">
+              Example
+            </span>
+          ) : (
+            <Badge>Example</Badge>
+          )}
         </div>
-        <CategoryBadge category="premium" />
+        {isDark ? (
+          <span className="inline-flex items-center rounded-full border border-premium px-2.5 py-0.5 text-xs font-medium text-premium leading-none">
+            Premium
+          </span>
+        ) : (
+          <CategoryBadge category="premium" />
+        )}
       </div>
 
       <svg
@@ -93,6 +135,8 @@ export function FeatherFan() {
             const length = f.score * 20;
             const ry = length / 2;
             const isActive = activeIndex === idx;
+            const fill = isDark ? f.darkFill : f.lightFill;
+            const stroke = isDark ? f.darkStroke : f.lightStroke;
 
             return (
               <g
@@ -125,8 +169,8 @@ export function FeatherFan() {
                   cy={-ry}
                   rx={16}
                   ry={ry}
-                  fill={f.fill}
-                  stroke={isActive ? "var(--ink)" : f.stroke}
+                  fill={fill}
+                  stroke={isActive ? (isDark ? "#ffffff" : "var(--ink)") : stroke}
                   strokeOpacity={isActive ? 1 : 0.45}
                   strokeWidth={isActive ? 2 : 1}
                 />
@@ -150,7 +194,7 @@ export function FeatherFan() {
             cx={0}
             cy={0}
             r={44}
-            fill="var(--surface)"
+            fill={isDark ? "var(--navy)" : "var(--surface)"}
             stroke="var(--premium)"
             strokeWidth={3}
           />
@@ -158,7 +202,7 @@ export function FeatherFan() {
             x={0}
             y={-2}
             textAnchor="middle"
-            fill="var(--ink)"
+            fill={isDark ? "#ffffff" : "var(--ink)"}
             fontSize="24"
             fontWeight="600"
             className="tabular-nums"
@@ -169,7 +213,7 @@ export function FeatherFan() {
             x={0}
             y={17}
             textAnchor="middle"
-            fill="var(--ink)"
+            fill={isDark ? "var(--premium)" : "var(--ink)"}
             fontSize="11"
             fontWeight="500"
           >
@@ -194,7 +238,7 @@ export function FeatherFan() {
                 x={x}
                 y={y}
                 textAnchor={anchor}
-                fill="var(--text)"
+                fill={isDark ? "var(--navy-muted)" : "var(--text)"}
                 fontSize="12"
                 fontWeight="500"
                 className="tabular-nums"
@@ -208,36 +252,55 @@ export function FeatherFan() {
 
       {/* Compact 2-column legend below md */}
       <ul
-        className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-text md:hidden"
+        className={clsx(
+          "grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs md:hidden",
+          isDark ? "text-white" : "text-text"
+        )}
         aria-label="Example criteria scores"
       >
-        {FEATHERS.map((f, idx) => (
-          <li key={f.name}>
-            <button
-              type="button"
-              onClick={() => setActiveIndex((cur) => (cur === idx ? null : idx))}
-              className="flex w-full items-center justify-between gap-2 rounded px-1.5 py-1 text-left hover:bg-surface-muted"
-            >
-              <span className="inline-flex items-center gap-1.5 min-w-0">
+        {FEATHERS.map((f, idx) => {
+          const fill = isDark ? f.darkFill : f.lightFill;
+          return (
+            <li key={f.name}>
+              <button
+                type="button"
+                onClick={() => setActiveIndex((cur) => (cur === idx ? null : idx))}
+                className={clsx(
+                  "flex w-full items-center justify-between gap-2 rounded px-1.5 py-1 text-left",
+                  isDark ? "hover:bg-white/10" : "hover:bg-surface-muted"
+                )}
+              >
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full border border-ink/30"
+                    style={{ backgroundColor: fill }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate font-medium">{f.name}</span>
+                </span>
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-ink/30"
-                  style={{ backgroundColor: f.fill }}
-                  aria-hidden="true"
-                />
-                <span className="truncate font-medium">{f.name}</span>
-              </span>
-              <span className="font-semibold text-ink tabular-nums shrink-0">
-                {f.score.toFixed(1)}
-              </span>
-            </button>
-          </li>
-        ))}
+                  className={clsx(
+                    "font-semibold tabular-nums shrink-0",
+                    isDark ? "text-premium" : "text-ink"
+                  )}
+                >
+                  {f.score.toFixed(1)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       {/* Live caption / AI summary */}
       <div
         aria-live="polite"
-        className="rounded-lg bg-ai-bg border border-ink/25 px-3.5 py-2.5 text-xs text-ink leading-relaxed min-h-[52px] flex items-center"
+        className={clsx(
+          "rounded-lg bg-ai-bg px-3.5 py-2.5 text-xs leading-relaxed min-h-[52px] flex items-center",
+          isDark
+            ? "text-navy border border-white/20"
+            : "text-ink border border-ink/25"
+        )}
       >
         {active ? (
           <p>
@@ -254,9 +317,24 @@ export function FeatherFan() {
         )}
       </div>
 
-      <p className="text-xs text-text-muted text-center">
+      <p
+        className={clsx(
+          "text-xs text-center",
+          isDark ? "text-navy-muted" : "text-text-muted"
+        )}
+      >
         Seven feathers, seven criteria. Every score comes with reasons.
       </p>
+    </>
+  );
+
+  if (isDark) {
+    return <div className={wrapperClass}>{Inner}</div>;
+  }
+
+  return (
+    <Card variant="premium" className={wrapperClass}>
+      {Inner}
     </Card>
   );
 }

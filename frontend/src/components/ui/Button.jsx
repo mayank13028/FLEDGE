@@ -1,6 +1,6 @@
 /**
  * Button
- * variant: "primary" | "secondary" | "ghost" | "cta" | "premium"
+ * variant: "primary" | "secondary" | "ghost" | "cta" | "premium" | "outline-light"
  * size: "sm" | "md" | "lg"
  * loading: boolean
  * All other props forwarded to <button>
@@ -21,6 +21,8 @@ const VARIANTS = {
     "bg-cta text-ink border border-ink hover:bg-premium active:bg-premium",
   premium:
     "bg-premium text-ink border border-ink hover:bg-premium-tint active:bg-premium-tint",
+  "outline-light":
+    "border border-white/20 text-white bg-transparent hover:bg-white/10 active:bg-white/15 focus-visible:outline-white",
 };
 
 const SIZES = {
