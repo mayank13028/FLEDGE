@@ -85,14 +85,14 @@ export default function LoginPage() {
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
         <h1 className="text-xl font-semibold text-text">Sign in to FLEDGE</h1>
-        <p className="mt-1 text-sm text-[#4a5c64]">
+        <p className="mt-1 text-sm text-text-muted">
           Enter your account email and password.
         </p>
 
         {formError && (
           <div
             role="alert"
-            className="mt-4 rounded-md border border-risk/40 bg-[#fdf0ef] px-3.5 py-2.5 text-sm text-risk"
+            className="mt-4 rounded-md border border-risk-text/40 bg-risk-tint px-3.5 py-2.5 text-sm text-risk-text"
           >
             {formError}
           </div>
@@ -113,7 +113,7 @@ export default function LoginPage() {
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
               <label htmlFor="login-password" className="text-sm font-medium text-text">
-                Password <span className="text-risk" aria-hidden="true">*</span>
+                Password <span className="text-risk-text" aria-hidden="true">*</span>
               </label>
               <Link
                 to="/forgot-password"
@@ -138,13 +138,13 @@ export default function LoginPage() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute right-0 top-0 flex h-[44px] w-[44px] items-center justify-center text-[#4a5c64] hover:text-text rounded-r-md"
+                className="absolute right-0 top-0 flex h-[44px] w-[44px] items-center justify-center text-text-muted hover:text-text rounded-r-md"
               >
                 {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
             {fieldErrors.password && (
-              <p role="alert" className="text-xs text-risk">
+              <p role="alert" className="text-xs text-risk-text">
                 {fieldErrors.password}
               </p>
             )}
@@ -155,7 +155,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#4a5c64]">
+        <p className="mt-6 text-center text-sm text-text-muted">
           New to FLEDGE?{" "}
           <Link to="/signup" className="font-medium text-primary hover:underline">
             Create an account

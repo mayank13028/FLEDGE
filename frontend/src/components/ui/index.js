@@ -9,3 +9,4 @@ export { Skeleton, SkeletonText } from "./Skeleton";
 export { EmptyState } from "./EmptyState";
 export { ToastProvider, useToast } from "./Toast";
 export { Modal } from "./Modal";
+export { ProgressBar } from "./ProgressBar";

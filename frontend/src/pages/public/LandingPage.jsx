@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck, Check, ArrowRight, Lock } from "lucide-react";
 import { api } from "../../lib/api";
-import { Card, Skeleton } from "../../components/ui";
+import { Badge, Card, ProgressBar, Skeleton } from "../../components/ui";
 import { CategoryBadge, LockedOverlay } from "../../components/domain";
 
 const RUBRIC = [
@@ -124,7 +124,7 @@ export default function LandingPage() {
             <h1 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-text leading-[1.12]">
               Structured startup evaluation and consent-first investor discovery.
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-[#4a5c64] leading-relaxed max-w-2xl">
+            <p className="mt-5 text-base sm:text-lg text-text-muted leading-relaxed max-w-2xl">
               Founders submit complete, verified profiles scored against a transparent
               7-criteria rubric. Approved investors discover Normal startups free or
               unlock Premium opportunities, with contact details revealed only on mutual
@@ -134,7 +134,7 @@ export default function LandingPage() {
               <Link
                 to="/signup"
                 state={{ role: "founder" }}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md bg-primary text-white text-sm font-medium hover:bg-[#004d78] transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors"
               >
                 Apply as a Founder
                 <ArrowRight size={16} aria-hidden="true" />
@@ -142,7 +142,7 @@ export default function LandingPage() {
               <Link
                 to="/signup"
                 state={{ role: "investor" }}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md border border-border bg-surface text-text text-sm font-medium hover:bg-[#f5f7f7] transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-md border border-primary bg-surface text-primary text-sm font-medium hover:bg-primary-tint transition-colors"
               >
                 Join as an Investor
               </Link>
@@ -171,7 +171,7 @@ export default function LandingPage() {
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-text">{item.title}</p>
-                      <p className="mt-1 text-sm text-[#4a5c64] leading-relaxed">
+                      <p className="mt-1 text-sm text-text-muted leading-relaxed">
                         {item.body}
                       </p>
                     </div>
@@ -193,7 +193,7 @@ export default function LandingPage() {
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-text">{item.title}</p>
-                      <p className="mt-1 text-sm text-[#4a5c64] leading-relaxed">
+                      <p className="mt-1 text-sm text-text-muted leading-relaxed">
                         {item.body}
                       </p>
                     </div>
@@ -206,17 +206,15 @@ export default function LandingPage() {
       </section>
 
       {/* AI Evaluation Explainer */}
-      <section className="border-b border-border bg-[#f8faf9]">
+      <section className="border-b border-border bg-surface-muted">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
-              <span className="inline-flex items-center rounded-full bg-ai-bg px-2.5 py-0.5 text-xs font-medium text-[#005f6b]">
-                AI Evaluation Rubric
-              </span>
+              <Badge variant="ai">AI Evaluation Rubric</Badge>
               <h2 className="mt-3 text-xl sm:text-2xl font-semibold tracking-tight text-text">
                 Weighted 100-point scoring and Normal vs. Premium tiers
               </h2>
-              <p className="mt-3 text-sm text-[#4a5c64] leading-relaxed">
+              <p className="mt-3 text-sm text-text-muted leading-relaxed">
                 Every submitted startup is evaluated against seven weighted criteria.
                 Profiles missing required evidence or below completeness thresholds
                 are returned as Needs Work before reaching investors.
@@ -226,24 +224,24 @@ export default function LandingPage() {
                 <Card className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <CategoryBadge category="normal" />
-                    <span className="text-xs font-medium text-[#4a5c64]">
+                    <span className="text-xs font-medium text-text-muted">
                       Open to all approved investors
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-[#4a5c64]">
+                  <p className="mt-2 text-sm text-text-muted">
                     Live startups below the Premium score threshold are visible in full
                     to every verified investor account.
                   </p>
                 </Card>
 
-                <Card variant="premium" className="p-4">
+                <Card variant="premium" className="p-4 bg-premium-tint">
                   <div className="flex items-center justify-between gap-2">
                     <CategoryBadge category="premium" />
-                    <span className="text-xs font-medium text-[#4a5c64]">
+                    <span className="text-xs font-medium text-ink">
                       Subscription required
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-[#4a5c64]">
+                  <p className="mt-2 text-sm text-ink">
                     Startups meeting the platform&apos;s Premium score threshold show
                     anonymized sector, stage, and ask-range signals until unlocked by
                     an active subscription.
@@ -258,28 +256,18 @@ export default function LandingPage() {
                   <h3 className="text-sm font-semibold text-text">
                     Evaluation Criteria Weights
                   </h3>
-                  <span className="text-xs font-medium text-[#4a5c64] tabular-nums">
+                  <span className="text-xs font-medium text-text-muted tabular-nums">
                     Total: 100%
                   </span>
                 </div>
                 <ul className="mt-4 flex flex-col gap-3.5">
                   {RUBRIC.map((item) => (
                     <li key={item.label}>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-text">{item.label}</span>
-                        <span className="font-semibold text-text tabular-nums">
-                          {item.weight}%
-                        </span>
-                      </div>
-                      <div
-                        className="mt-1.5 h-2 w-full rounded-full bg-[#edf0ef]"
-                        aria-hidden="true"
-                      >
-                        <div
-                          className="h-full rounded-full bg-ai"
-                          style={{ width: `${item.weight * 4}%` }}
-                        />
-                      </div>
+                      <ProgressBar
+                        label={item.label}
+                        value={item.weight}
+                        tone="ai"
+                      />
                     </li>
                   ))}
                 </ul>
@@ -292,15 +280,15 @@ export default function LandingPage() {
       {/* Verified-Investor Trust Note */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-12">
-          <div className="rounded-xl border border-border bg-premium-bg px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-premium">
+          <div className="rounded-xl border border-ink bg-ink px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-premium/20 border border-premium text-premium">
               <ShieldCheck size={22} aria-hidden="true" />
             </div>
             <div className="flex-1">
               <h2 className="text-base font-semibold text-white">
                 Verified-investor access &amp; protected founder contact
               </h2>
-              <p className="mt-1 text-sm text-white/80 leading-relaxed">
+              <p className="mt-1 text-sm text-premium-tint leading-relaxed">
                 Investor accounts require manual admin review of organisation details
                 and verification proof before browsing. Interest messages strip
                 email addresses and phone numbers automatically, and founder contact
@@ -320,7 +308,7 @@ export default function LandingPage() {
                 <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">
                   Live Startup Previews
                 </h2>
-                <p className="mt-1 text-sm text-[#4a5c64]">
+                <p className="mt-1 text-sm text-text-muted">
                   Anonymized signals from active profiles on the platform.
                 </p>
               </div>
@@ -351,11 +339,11 @@ export default function LandingPage() {
                   const cardBody = (
                     <Card
                       variant={item.category === "premium" ? "premium" : "default"}
-                      className="p-5 flex flex-col justify-between gap-4 min-h-[180px]"
+                      className="p-5 flex flex-col justify-between gap-4 min-h-[190px]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <CategoryBadge category={item.category} />
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#4a5c64]">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-text-muted">
                           <Lock size={12} aria-hidden="true" />
                           Anonymized
                         </span>
@@ -364,7 +352,7 @@ export default function LandingPage() {
                         <p className="text-sm font-semibold text-text">
                           {item.tagline || "Startup seeking investment"}
                         </p>
-                        <p className="mt-1.5 text-xs text-[#4a5c64]">
+                        <p className="mt-1.5 text-xs text-text-muted">
                           {[item.sector, stageLabel, askLabel].filter(Boolean).join(" · ")}
                         </p>
                       </div>
@@ -404,7 +392,7 @@ export default function LandingPage() {
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">
               Investor Plans
             </h2>
-            <p className="mt-1 text-sm text-[#4a5c64]">
+            <p className="mt-1 text-sm text-text-muted">
               Founders join and submit profiles at no cost.
             </p>
 
@@ -423,23 +411,24 @@ export default function LandingPage() {
               <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
                 {plans.map((p) => {
                   const isPaid = p.amount > 0;
+                  const isAnnual = p.plan === "annual";
                   return (
                     <Card
                       key={p.plan}
-                      variant={p.plan === "annual" ? "premium" : "default"}
+                      variant={isAnnual ? "premium" : "default"}
                       className="p-6 flex flex-col justify-between gap-6"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-base font-semibold text-text">
+                          <h3 className={isAnnual ? "text-base font-semibold text-ink" : "text-base font-semibold text-text"}>
                             {PLAN_LABELS[p.plan] ?? p.plan}
                           </h3>
-                          {p.plan === "annual" && <CategoryBadge category="premium" />}
+                          {isAnnual && <CategoryBadge category="premium" />}
                         </div>
-                        <p className="mt-3 text-3xl font-semibold text-text tabular-nums">
+                        <p className={isAnnual ? "mt-3 text-3xl font-semibold text-ink tabular-nums" : "mt-3 text-3xl font-semibold text-text tabular-nums"}>
                           {formatInrPaise(p.amount)}
                           {isPaid && (
-                            <span className="text-sm font-normal text-[#4a5c64]">
+                            <span className="text-sm font-normal text-text-muted">
                               {p.plan === "monthly" ? " / month" : " / year"}
                             </span>
                           )}
@@ -453,7 +442,7 @@ export default function LandingPage() {
                               >
                                 <Check
                                   size={16}
-                                  className="mt-0.5 shrink-0 text-success"
+                                  className="mt-0.5 shrink-0 text-success-text"
                                   aria-hidden="true"
                                 />
                                 <span>{feat}</span>
@@ -465,7 +454,7 @@ export default function LandingPage() {
                       <Link
                         to="/signup"
                         state={{ role: "investor" }}
-                        className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md border border-border text-sm font-medium text-text hover:bg-[#f5f7f7] transition-colors"
+                        className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-md bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors"
                       >
                         Get started as Investor
                       </Link>

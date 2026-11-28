@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }) {
   return (
     <div
       className={clsx(
-        "animate-pulse rounded-md bg-[#edf0ef]",
+        "animate-pulse rounded-md bg-border-soft",
         className
       )}
       aria-hidden="true"

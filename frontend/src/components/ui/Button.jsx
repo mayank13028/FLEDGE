@@ -1,6 +1,6 @@
 /**
  * Button
- * variant: "primary" | "secondary" | "ghost"
+ * variant: "primary" | "secondary" | "ghost" | "cta" | "premium"
  * size: "sm" | "md" | "lg"
  * loading: boolean
  * All other props forwarded to <button>
@@ -12,15 +12,19 @@ const BASE =
 
 const VARIANTS = {
   primary:
-    "bg-primary text-white hover:bg-[#004d78] active:bg-[#003d60]",
+    "bg-primary text-white hover:bg-primary-dark active:bg-primary-dark",
   secondary:
-    "border border-border text-text bg-surface hover:bg-[#f5f7f7] active:bg-[#edf0ef]",
+    "border border-border text-text bg-surface hover:bg-surface-muted active:bg-border-soft",
   ghost:
-    "text-text hover:bg-[#f5f7f7] active:bg-[#edf0ef]",
+    "text-text hover:bg-surface-muted active:bg-border-soft",
+  cta:
+    "bg-cta text-ink border border-ink hover:bg-premium active:bg-premium",
+  premium:
+    "bg-premium text-ink border border-ink hover:bg-premium-tint active:bg-premium-tint",
 };
 
 const SIZES = {
-  sm: "px-3 py-1.5 text-sm min-h-[36px]",
+  sm: "px-3 py-1.5 text-sm min-h-[44px]",
   md: "px-4 py-2 text-sm",
   lg: "px-6 py-2.5 text-base",
 };

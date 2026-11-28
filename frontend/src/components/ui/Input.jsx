@@ -9,13 +9,13 @@ export function Input({ error, className, ...props }) {
   return (
     <input
       className={clsx(
-        "w-full rounded-md border bg-surface px-3 py-2 text-sm text-text placeholder:text-pending",
+        "w-full rounded-md border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted",
         "transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         "disabled:opacity-50 disabled:cursor-not-allowed",
         "min-h-[44px]",
         error
-          ? "border-risk focus-visible:outline-risk"
-          : "border-border hover:border-[#8fa09d]",
+          ? "border-risk-text focus-visible:outline-risk-text"
+          : "border-border hover:border-text-muted",
         className
       )}
       aria-invalid={error ? "true" : undefined}
@@ -48,7 +48,7 @@ export function Field({ label, hint, error, children, className, required }) {
         <label htmlFor={childId} className="text-sm font-medium text-text">
           {label}
           {required && (
-            <span className="text-risk ml-0.5" aria-hidden="true">
+            <span className="text-risk-text ml-0.5" aria-hidden="true">
               *
             </span>
           )}
@@ -58,7 +58,7 @@ export function Field({ label, hint, error, children, className, required }) {
       {(hint || error) && (
         <p
           id={descId}
-          className={clsx("text-xs", error ? "text-risk" : "text-pending")}
+          className={clsx("text-xs", error ? "text-risk-text" : "text-text-muted")}
           role={error ? "alert" : undefined}
         >
           {error ?? hint}

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import { clsx } from "clsx";
 import { api } from "../../lib/api";
 import { Button, Card, Field, Input } from "../../components/ui";
-import { clsx } from "clsx";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[\d ()-]{7,20}$/;
@@ -122,14 +122,14 @@ export default function SignupPage() {
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
         <h1 className="text-xl font-semibold text-text">Create your FLEDGE account</h1>
-        <p className="mt-1 text-sm text-[#4a5c64]">
+        <p className="mt-1 text-sm text-text-muted">
           Choose your role and verify your email with a 6-digit code.
         </p>
 
         {formError && (
           <div
             role="alert"
-            className="mt-4 rounded-md border border-risk/40 bg-[#fdf0ef] px-3.5 py-2.5 text-sm text-risk"
+            className="mt-4 rounded-md border border-risk-text/40 bg-risk-tint px-3.5 py-2.5 text-sm text-risk-text"
           >
             {formError}
           </div>
@@ -138,7 +138,7 @@ export default function SignupPage() {
         <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <span id="signup-role-label" className="text-sm font-medium text-text">
-              Account type <span className="text-risk" aria-hidden="true">*</span>
+              Account type <span className="text-risk-text" aria-hidden="true">*</span>
             </span>
             <div
               role="radiogroup"
@@ -160,8 +160,8 @@ export default function SignupPage() {
                     className={clsx(
                       "min-h-[44px] rounded-md border px-3 py-2 text-sm font-medium transition-colors",
                       selected
-                        ? "border-primary bg-[#e6f1f8] text-primary"
-                        : "border-border bg-surface text-text hover:bg-[#f5f7f7]"
+                        ? "border-primary bg-primary-tint text-primary"
+                        : "border-border bg-surface text-text hover:bg-surface-muted"
                     )}
                   >
                     {opt.label}
@@ -170,7 +170,7 @@ export default function SignupPage() {
               })}
             </div>
             {fieldErrors.role && (
-              <p role="alert" className="text-xs text-risk">
+              <p role="alert" className="text-xs text-risk-text">
                 {fieldErrors.role}
               </p>
             )}
@@ -215,7 +215,7 @@ export default function SignupPage() {
 
           <div className="flex flex-col gap-1">
             <label htmlFor="signup-password" className="text-sm font-medium text-text">
-              Password <span className="text-risk" aria-hidden="true">*</span>
+              Password <span className="text-risk-text" aria-hidden="true">*</span>
             </label>
             <div className="relative">
               <Input
@@ -234,7 +234,7 @@ export default function SignupPage() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute right-0 top-0 flex h-[44px] w-[44px] items-center justify-center text-[#4a5c64] hover:text-text rounded-r-md"
+                className="absolute right-0 top-0 flex h-[44px] w-[44px] items-center justify-center text-text-muted hover:text-text rounded-r-md"
               >
                 {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
@@ -244,7 +244,7 @@ export default function SignupPage() {
               role={fieldErrors.password ? "alert" : undefined}
               className={clsx(
                 "text-xs",
-                fieldErrors.password ? "text-risk" : "text-[#4a5c64]"
+                fieldErrors.password ? "text-risk-text" : "text-text-muted"
               )}
             >
               {fieldErrors.password ??
@@ -257,7 +257,7 @@ export default function SignupPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#4a5c64]">
+        <p className="mt-6 text-center text-sm text-text-muted">
           Already have an account?{" "}
           <Link to="/login" className="font-medium text-primary hover:underline">
             Sign in

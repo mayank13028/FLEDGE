@@ -1,6 +1,6 @@
 /**
  * Card — elevated surface container.
- * Variants: "default" (border), "flat" (no border/shadow), "premium" (gold accent border).
+ * Variants: "default" (border), "flat" (no border/shadow), "premium" (premium border + ink text).
  */
 import { clsx } from "clsx";
 
@@ -9,9 +9,9 @@ export function Card({ variant = "default", className, children, ...props }) {
     <div
       className={clsx(
         "rounded-xl bg-surface",
-        variant === "default" && "border border-border shadow-[0_1px_4px_0_rgba(52,69,76,0.08)]",
+        variant === "default" && "border border-border shadow-xs",
         variant === "flat" && "",
-        variant === "premium" && "border border-premium shadow-[0_1px_4px_0_rgba(197,165,110,0.18)]",
+        variant === "premium" && "border border-premium text-ink shadow-xs",
         className
       )}
       {...props}

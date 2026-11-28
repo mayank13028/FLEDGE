@@ -2,33 +2,60 @@
 @import "@fontsource-variable/inter/index.css";
 
 :root {
+  /* Base */
   --primary: #005b8d;
+  --primary-dark: #004d78;
+  --primary-tint: #e6f1f8;
   --surface: #ffffff;
-  --border: #a2b0ad;
+  --surface-muted: #f5f7f7;
   --text: #34454c;
-  --premium: #c5a56e;
-  --premium-bg: #12354e;
-  --premium-muted: #c2ae93;
-  --ai: #0093a5;
-  --ai-bg: #a5c8d1;
-  --risk: #c55347;
-  --success: #00b49b;
-  --pending: #a1a39a;
+  --text-muted: #4a5c64;
+  --border: #a2b0ad;
+  --border-soft: #edf0ef;
+
+  /* Premium / Investor */
+  --premium: #fdbf68;
+  --ink: #4b3317;
+  --premium-slate: #70727c;
+  --premium-tint: #fff5e8;
+
+  /* AI / Founder */
+  --ai-bg: #a7d4e4;
+  --accent: #eea78c;
+  --cta: #ffdd00;
+
+  /* Status */
+  --success-text: #00705f;
+  --success-tint: #e6f8f5;
+  --risk-text: #a63a2f;
+  --risk-tint: #fdf0ef;
 }
 
 @theme {
   --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-tint: var(--primary-tint);
   --color-surface: var(--surface);
-  --color-border: var(--border);
+  --color-surface-muted: var(--surface-muted);
   --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+
   --color-premium: var(--premium);
-  --color-premium-bg: var(--premium-bg);
-  --color-premium-muted: var(--premium-muted);
-  --color-ai: var(--ai);
+  --color-ink: var(--ink);
+  --color-premium-slate: var(--premium-slate);
+  --color-premium-tint: var(--premium-tint);
+
   --color-ai-bg: var(--ai-bg);
-  --color-risk: var(--risk);
-  --color-success: var(--success);
-  --color-pending: var(--pending);
+  --color-accent: var(--accent);
+  --color-cta: var(--cta);
+
+  --color-success-text: var(--success-text);
+  --color-success-tint: var(--success-tint);
+  --color-risk-text: var(--risk-text);
+  --color-risk-tint: var(--risk-tint);
+
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
 }
 

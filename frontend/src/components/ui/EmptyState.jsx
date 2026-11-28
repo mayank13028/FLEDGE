@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, description, action, className }) {
       <div className="flex flex-col gap-1 max-w-xs">
         <p className="text-sm font-medium text-text">{title}</p>
         {description && (
-          <p className="text-sm text-pending">{description}</p>
+          <p className="text-sm text-text-muted">{description}</p>
         )}
       </div>
       {action && <div>{action}</div>}

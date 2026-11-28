@@ -13,7 +13,7 @@ export default function FounderLayout() {
         <Link to="/founder/interests" className="text-sm hover:text-primary">Interests</Link>
         <Link to="/founder/connections" className="text-sm hover:text-primary">Connections</Link>
         <Link to="/notifications" className="text-sm hover:text-primary">Notifications</Link>
-        <button onClick={logout} className="ml-auto text-sm text-risk hover:underline">Logout</button>
+        <button onClick={logout} className="ml-auto text-sm text-risk-text hover:underline">Logout</button>
       </nav>
       <main className="flex-1"><Outlet /></main>
     </div>

@@ -23,7 +23,7 @@ export default function PublicLayout() {
             </Link>
             <Link
               to="/signup"
-              className="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-medium rounded-md bg-primary text-white hover:bg-[#004d78]"
+              className="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-medium rounded-md bg-primary text-white hover:bg-primary-dark"
             >
               Sign Up
             </Link>

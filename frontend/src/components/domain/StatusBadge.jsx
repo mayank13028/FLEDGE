@@ -2,59 +2,63 @@
  * StatusBadge — maps every backend enum status to a readable badge.
  *
  * Covers:
- *  ProfileStatus:    draft | under_review | live | needs_improvement
- *  Verification:     pending | approved | rejected
- *  InterestStatus:   pending | accepted | declined
+ *  ProfileStatus:      draft | under_review | live | needs_improvement
+ *  Verification:       pending | approved | rejected
+ *  InterestStatus:     pending | accepted | declined
  *  SubscriptionStatus: pending | active | expired | cancelled
- *  PaymentStatus:    pending | paid | failed
- *  JobStatus:        queued | running | done | failed
- *  ReportStatus:     open | reviewed | actioned | dismissed
+ *  PaymentStatus:      pending | paid | failed
+ *  JobStatus:          queued | running | done | failed
+ *  ReportStatus:       open | reviewed | actioned | dismissed
  */
 import { clsx } from "clsx";
 
+const POSITIVE = "bg-success-tint text-success-text border border-success-text/30";
+const RISK     = "bg-risk-tint text-risk-text border border-risk-text/30";
+const PRIMARY  = "bg-primary-tint text-primary border border-primary/30";
+const AI_TONE  = "bg-ai-bg text-ink border border-ink/40";
+const MUTED    = "bg-surface-muted text-text-muted border border-border";
+
 const STATUS_MAP = {
   // ProfileStatus
-  draft:             { label: "Draft",           cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
-  under_review:      { label: "Under Review",    cls: "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]" },
-  live:              { label: "Live",             cls: "bg-[#e6f8f5] text-[#008a76] border border-success/30" },
-  needs_improvement: { label: "Needs Work",      cls: "bg-[#fdf0ef] text-risk border border-risk/30" },
+  draft:             { label: "Draft",        cls: MUTED },
+  under_review:      { label: "Under Review", cls: MUTED },
+  live:              { label: "Live",         cls: POSITIVE },
+  needs_improvement: { label: "Needs Work",   cls: RISK },
 
   // Verification
-  approved:  { label: "Approved", cls: "bg-[#e6f8f5] text-[#008a76] border border-success/30" },
-  rejected:  { label: "Rejected", cls: "bg-[#fdf0ef] text-risk border border-risk/30" },
+  approved:  { label: "Approved", cls: POSITIVE },
+  rejected:  { label: "Rejected", cls: RISK },
 
-  // InterestStatus (pending shared with below)
-  accepted:  { label: "Accepted", cls: "bg-[#e6f1f8] text-primary border border-primary/20" },
-  declined:  { label: "Declined", cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
+  // InterestStatus
+  accepted:  { label: "Accepted", cls: PRIMARY },
+  declined:  { label: "Declined", cls: MUTED },
 
   // SubscriptionStatus
-  active:    { label: "Active",    cls: "bg-[#e6f8f5] text-[#008a76] border border-success/30" },
-  expired:   { label: "Expired",   cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
-  cancelled: { label: "Cancelled", cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
+  active:    { label: "Active",    cls: POSITIVE },
+  expired:   { label: "Expired",   cls: MUTED },
+  cancelled: { label: "Cancelled", cls: MUTED },
 
   // PaymentStatus
-  paid:      { label: "Paid",   cls: "bg-[#e6f8f5] text-[#008a76] border border-success/30" },
+  paid:      { label: "Paid", cls: POSITIVE },
 
   // JobStatus
-  queued:    { label: "Queued",  cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
-  running:   { label: "Running", cls: "bg-[#e6f1f8] text-ai border border-ai/20" },
-  done:      { label: "Done",    cls: "bg-[#e6f8f5] text-[#008a76] border border-success/30" },
+  queued:    { label: "Queued",  cls: MUTED },
+  running:   { label: "Running", cls: AI_TONE },
+  done:      { label: "Done",    cls: POSITIVE },
 
   // ReportStatus
-  open:      { label: "Open",      cls: "bg-[#fdf0ef] text-risk border border-risk/30" },
-  reviewed:  { label: "Reviewed",  cls: "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]" },
-  actioned:  { label: "Actioned",  cls: "bg-[#e6f1f8] text-primary border border-primary/20" },
-  dismissed: { label: "Dismissed", cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
+  open:      { label: "Open",      cls: RISK },
+  reviewed:  { label: "Reviewed",  cls: MUTED },
+  actioned:  { label: "Actioned",  cls: PRIMARY },
+  dismissed: { label: "Dismissed", cls: MUTED },
 
-  // Shared fallback for "pending"
-  pending:   { label: "Pending", cls: "bg-[#f5f5f4] text-[#6b7280] border border-[#d1d5db]" },
-
-  // failed — shared by Job + Payment
-  failed:    { label: "Failed", cls: "bg-[#fdf0ef] text-risk border border-risk/30" },
+  // Shared
+  pending:   { label: "Pending", cls: MUTED },
+  failed:    { label: "Failed",  cls: RISK },
 };
 
 export function StatusBadge({ status, className }) {
-  const cfg = STATUS_MAP[status] ?? { label: status ?? "Unknown", cls: STATUS_MAP.pending.cls };
+  const cfg = STATUS_MAP[status] ?? { label: status ?? "Unknown", cls: MUTED };
   return (
     <span
       className={clsx(

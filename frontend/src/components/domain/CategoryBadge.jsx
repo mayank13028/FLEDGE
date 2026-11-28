@@ -1,5 +1,7 @@
 /**
  * CategoryBadge — displays startup category.
+ * "Normal" badge: --accent fill + --ink text.
+ * "Premium" badge: --premium border + --ink text.
  * category: "normal" | "premium"
  */
 import { clsx } from "clsx";
@@ -7,11 +9,11 @@ import { clsx } from "clsx";
 const CONFIG = {
   normal: {
     label: "Normal",
-    className: "bg-[#f0f3f2] text-[#4a6068] border border-border",
+    className: "bg-accent text-ink border border-ink/40",
   },
   premium: {
     label: "Premium",
-    className: "bg-[#f7f1e8] text-[#9a7a44] border border-premium/40",
+    className: "bg-premium-tint text-ink border border-premium",
   },
 };
 

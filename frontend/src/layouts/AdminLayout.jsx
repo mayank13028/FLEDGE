@@ -14,7 +14,7 @@ export default function AdminLayout() {
         <Link to="/admin/subscriptions" className="text-sm hover:text-primary">Subscriptions</Link>
         <Link to="/admin/reports" className="text-sm hover:text-primary">Reports</Link>
         <Link to="/admin/settings" className="text-sm hover:text-primary">Settings</Link>
-        <button onClick={logout} className="ml-auto text-sm text-risk hover:underline">Logout</button>
+        <button onClick={logout} className="ml-auto text-sm text-risk-text hover:underline">Logout</button>
       </nav>
       <main className="flex-1"><Outlet /></main>
     </div>

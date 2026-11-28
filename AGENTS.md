@@ -23,7 +23,18 @@ Layout: backend = /backend; ai-module = /ai-module; frontend = /frontend; API co
 - No body on GET/DELETE or action POSTs (empty `{}` only where contract specifies it).
 - Send only fields defined in FRONTEND_CONTRACT.md; validate client-side before sending.
 - Read `FRONTEND_CONTRACT.md` before building any screen.
-- Palette is LOCKED as CSS vars: `--primary #005b8d`; `--surface #ffffff`; `--border #a2b0ad`; `--text #34454c`; `--premium #c5a56e`; `--premium-bg #12354e`; `--premium-muted #c2ae93`; `--ai #0093a5`; `--ai-bg #a5c8d1`; `--risk #c55347`; `--success #00b49b`; `--pending #a1a39a`. Never change, deal or add colors (skip taste `start.mjs`). Gold, green and grays are fills/borders/icons only, never text on white.
+- Palette is LOCKED as CSS vars (Sanzo Wada combos 192 + 213) — no hex literals outside `index.css`:
+  - Base: `--primary #005b8d`; `--primary-dark #004d78`; `--primary-tint #e6f1f8`; `--surface #ffffff`; `--surface-muted #f5f7f7`; `--text #34454c`; `--text-muted #4a5c64`; `--border #a2b0ad`; `--border-soft #edf0ef`.
+  - Premium/Investor: `--premium #fdbf68`; `--ink #4b3317`; `--premium-slate #70727c`; `--premium-tint #fff5e8`.
+  - AI/Founder: `--ai-bg #a7d4e4`; `--accent #eea78c`; `--cta #ffdd00`.
+  - Status: `--success-text #00705f`; `--success-tint #e6f8f5`; `--risk-text #a63a2f`; `--risk-tint #fdf0ef`.
+  - Premium cards: `--premium` border, `--ink` text on white/`--premium-tint`. Investor dashboard text: `--ink`.
+  - AI summary/reasoning boxes: `--ai-bg` with `--ink` or `--text`. Never white text on 213 colors.
+  - "Normal" badge: `--accent` fill + `--ink` text. "Premium" badge: `--premium` border + `--ink` text.
+  - Primary action CTA (Submit for AI Review, Express Interest): `--cta` fill, `--ink` text, 1px `--ink` border, one per view. All other buttons/nav/links use `--primary` (landing hero CTAs too).
+  - Premium lock: `--premium-slate` overlay over blurred content; centred `--ink` panel, white heading, `--premium` button with `--ink` label.
+  - Light brand fills are never text colour and never the only boundary on white: add a 1px `--ink`/`--text` border or show the value as text. Progress bars show % as text.
+  - Risk flags use `--risk-text`/`--risk-tint` + icon + label, never `--accent`. Focus ring: 2px `--primary`.
 - Tone: restrained fintech trust for an investor/government audience. No overdrive, delight, shaders or stock photos. Minimal motion.
 - Performance first: lazy-loaded routes, no UI kit, no animation or chart lib without approval.
 - Design skills (Antigravity only): use only the skill named in the prompt (none if none named). `design-taste-frontend` = landing page only (do not run `gate`, `photos`, `effects`, `shoot`). `unslop` = finished screens, only when asked (do not run `snapshot`, `story`).

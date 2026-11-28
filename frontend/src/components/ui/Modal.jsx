@@ -41,7 +41,6 @@ export function Modal({ open, onClose, title, description, children, footer, cla
 
     dialog.addEventListener("keydown", trap);
     dialog.addEventListener("keydown", escClose);
-    // Move focus into dialog
     requestAnimationFrame(() => first?.focus());
 
     return () => {
@@ -51,7 +50,6 @@ export function Modal({ open, onClose, title, description, children, footer, cla
     };
   }, [open, onClose]);
 
-  // Prevent scroll on body
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -73,7 +71,7 @@ export function Modal({ open, onClose, title, description, children, footer, cla
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[rgba(18,53,78,0.45)]"
+        className="absolute inset-0 bg-ink/50"
         aria-hidden="true"
         onClick={onClose}
       />
@@ -81,7 +79,7 @@ export function Modal({ open, onClose, title, description, children, footer, cla
       <div
         ref={dialogRef}
         className={clsx(
-          "relative z-10 w-full max-w-lg rounded-xl bg-surface shadow-[0_8px_32px_0_rgba(18,53,78,0.18)] border border-border flex flex-col max-h-[90dvh]",
+          "relative z-10 w-full max-w-lg rounded-xl bg-surface shadow-lg border border-border flex flex-col max-h-[90dvh]",
           className
         )}
       >
@@ -90,12 +88,12 @@ export function Modal({ open, onClose, title, description, children, footer, cla
           <div>
             <h2 id="modal-title" className="text-base font-semibold text-text">{title}</h2>
             {description && (
-              <p id="modal-desc" className="mt-1 text-sm text-pending">{description}</p>
+              <p id="modal-desc" className="mt-1 text-sm text-text-muted">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="shrink-0 rounded p-1 text-pending hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="shrink-0 rounded min-h-[44px] min-w-[44px] flex items-center justify-center text-text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="Close dialog"
           >
             <X size={18} />
