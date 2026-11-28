@@ -118,11 +118,11 @@ export default function LandingPage() {
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 sm:py-20">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold tracking-widest uppercase text-primary">
-              FLEDGE
+            <p className="text-sm font-medium text-primary">
+              Fledge
             </p>
             <h1 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-text leading-[1.12]">
-              Structured startup evaluation and consent-first investor discovery.
+              Structured startup evaluation and consent-first investor discovery
             </h1>
             <p className="mt-5 text-base sm:text-lg text-text-muted leading-relaxed max-w-2xl">
               Founders submit complete, verified profiles scored against a transparent

@@ -51,14 +51,14 @@ export function ToastProvider({ children }) {
       {children}
       {/* Toast region */}
       <div
-        aria-live="assertive"
+        aria-live="polite"
         aria-atomic="false"
         className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
-            role="alert"
+            role={t.variant === "error" ? "alert" : "status"}
             className={clsx(
               "pointer-events-auto flex items-start gap-3 rounded-lg border bg-surface px-4 py-3 shadow-md max-w-sm text-sm text-text",
               "animate-[toast-in_0.18s_cubic-bezier(0.16,1,0.3,1)_both]",

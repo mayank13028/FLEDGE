@@ -159,8 +159,8 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
       {/* Summary in --ai-bg box */}
       {evaluation.summary && (
         <div className="rounded-xl bg-ai-bg text-ink border border-ink/25 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink mb-1.5">
-            AI Evaluation Summary
+          <p className="text-xs font-semibold text-ink mb-1.5">
+            AI evaluation summary
           </p>
           <p className="text-sm leading-relaxed text-ink">{evaluation.summary}</p>
         </div>
@@ -499,7 +499,6 @@ export default function AiEvaluationPage() {
             <span className="font-medium text-text">
               {profile?.company_name || "your startup"}
             </span>
-            .
           </p>
         </div>
 
@@ -571,13 +570,17 @@ export default function AiEvaluationPage() {
 
       {/* Under Review indeterminate polling banner */}
       {isUnderReview && (
-        <Card className="p-6 border-primary/40 bg-primary-tint/50 flex flex-col gap-4">
+        <Card
+          role="status"
+          aria-live="polite"
+          className="p-6 border-primary/40 bg-primary-tint/50 flex flex-col gap-4"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-start gap-3">
               {!pollTimedOut ? (
                 <RefreshCw
                   size={20}
-                  className="mt-0.5 shrink-0 text-primary animate-spin"
+                  className="mt-0.5 shrink-0 text-primary animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
               ) : (

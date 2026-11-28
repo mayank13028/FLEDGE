@@ -241,7 +241,7 @@ export default function StartupDiscoveryPage() {
             Startup Discovery
           </h1>
           <p className="text-sm text-text-muted mt-1">
-            Browse live, AI-evaluated startups across India.
+            Browse live, AI-evaluated startups across India
           </p>
         </div>
         {meta && (
@@ -263,7 +263,7 @@ export default function StartupDiscoveryPage() {
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search company, tagline, problem, or solution..."
+            placeholder="Search startups by name or sector"
             aria-label="Search startups"
             className="pl-9"
           />
@@ -371,12 +371,13 @@ export default function StartupDiscoveryPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border-soft">
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-ink">Stage:</span>
+                <fieldset className="flex flex-wrap items-center gap-3">
+                  <legend className="sr-only">Stage</legend>
+                  <span className="text-xs font-medium text-ink" aria-hidden="true">Stage:</span>
                   {STAGE_OPTIONS.map((st) => (
                     <label
                       key={st.value}
-                      className="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs text-ink cursor-pointer min-h-[36px]"
                     >
                       <input
                         type="checkbox"
@@ -387,7 +388,7 @@ export default function StartupDiscoveryPage() {
                       {st.label}
                     </label>
                   ))}
-                </div>
+                </fieldset>
 
                 <div className="flex items-center gap-2">
                   <label

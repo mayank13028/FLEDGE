@@ -563,7 +563,7 @@ export default function StartupDetailPage() {
       <div className="flex items-center justify-between gap-3">
         <Link
           to="/startups"
-          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline w-fit"
+          className="inline-flex items-center gap-1.5 min-h-[44px] text-sm text-primary hover:underline w-fit"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           Back to discovery
@@ -949,7 +949,7 @@ export default function StartupDetailPage() {
             maxLength={500}
             value={interestMessage}
             onChange={(e) => setInterestMessage(e.target.value)}
-            placeholder="Share your investment thesis or what you would like to discuss..."
+            placeholder="Share your investment thesis or what you would like to discuss"
             className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
           <p className="text-xs text-text-muted">

@@ -3,11 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Bookmark,
+  Compass,
   Crown,
   Eye,
   HeartHandshake,
   ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { api } from "../../lib/api";
@@ -86,7 +86,7 @@ export default function InvestorDashboardPage() {
             <StatusBadge status={d.verification_status} />
           </div>
           <p className="text-sm text-text-muted">
-            Overview of saved startups, active interests, and curated matches.
+            Overview of saved startups, active interests, and curated matches
           </p>
         </div>
 
@@ -257,7 +257,7 @@ export default function InvestorDashboardPage() {
       <section aria-labelledby="rec-heading" className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-primary" aria-hidden="true" />
+            <Compass size={18} className="text-primary" aria-hidden="true" />
             <h2 id="rec-heading" className="text-lg font-semibold text-ink">
               Recommendations
             </h2>

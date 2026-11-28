@@ -8,7 +8,7 @@ import { clsx } from "clsx";
 import { X } from "lucide-react";
 
 const FOCUSABLE =
-  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Modal({ open, onClose, title, description, children, footer, className }) {
   const dialogRef = useRef(null);
@@ -21,13 +21,26 @@ export function Modal({ open, onClose, title, description, children, footer, cla
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    const focusable = [...dialog.querySelectorAll(FOCUSABLE)];
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    function getFocusable() {
+      return [...dialog.querySelectorAll(FOCUSABLE)].filter(
+        (el) => el.offsetParent !== null || el === document.activeElement
+      );
+    }
 
     function trap(e) {
       if (e.key !== "Tab") return;
-      if (focusable.length === 0) { e.preventDefault(); return; }
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!dialog.contains(document.activeElement)) {
+        e.preventDefault();
+        first?.focus();
+        return;
+      }
       if (e.shiftKey) {
         if (document.activeElement === first) { e.preventDefault(); last?.focus(); }
       } else {
@@ -39,13 +52,13 @@ export function Modal({ open, onClose, title, description, children, footer, cla
       if (e.key === "Escape") onClose();
     }
 
-    dialog.addEventListener("keydown", trap);
-    dialog.addEventListener("keydown", escClose);
-    requestAnimationFrame(() => first?.focus());
+    document.addEventListener("keydown", trap);
+    document.addEventListener("keydown", escClose);
+    requestAnimationFrame(() => getFocusable()[0]?.focus());
 
     return () => {
-      dialog.removeEventListener("keydown", trap);
-      dialog.removeEventListener("keydown", escClose);
+      document.removeEventListener("keydown", trap);
+      document.removeEventListener("keydown", escClose);
       previousFocus.current?.focus();
     };
   }, [open, onClose]);

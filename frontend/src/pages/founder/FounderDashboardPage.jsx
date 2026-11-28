@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Bell,
+  ClipboardCheck,
   Clock,
   Eye,
   HeartHandshake,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { api } from "../../lib/api";
@@ -166,7 +166,7 @@ export default function FounderDashboardPage() {
             <StatusBadge status={status} />
           </div>
           <p className="text-sm text-text-muted">
-            Track profile readiness, AI evaluation, and investor interest.
+            Track profile readiness, AI evaluation, and investor interest
           </p>
         </div>
 
@@ -254,9 +254,9 @@ export default function FounderDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className={`p-6 flex flex-col justify-between gap-4 ${nextStep.tone}`}>
           <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
+            <div className="flex items-center gap-2 text-xs font-medium text-text-muted">
               <Clock size={14} aria-hidden="true" />
-              Next Step
+              Next step
             </div>
             <h2 className="text-lg font-semibold text-text">{nextStep.title}</h2>
             <p className="text-sm text-text leading-relaxed">
@@ -277,7 +277,7 @@ export default function FounderDashboardPage() {
         <Card className="p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Sparkles size={18} className="text-primary" aria-hidden="true" />
+              <ClipboardCheck size={18} className="text-primary" aria-hidden="true" />
               <h2 className="text-base font-semibold text-text">
                 AI Evaluation
               </h2>
