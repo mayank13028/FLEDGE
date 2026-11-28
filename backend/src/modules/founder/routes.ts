@@ -157,12 +157,13 @@ founder.post(
         ...p,
         shareholding: p?.holding_startup_id,
       });
-      if (!p || missing.length)
+      const requiredMissing = missing.filter((f) => f !== "video_url");
+      if (!p || requiredMissing.length)
         fail(
           422,
           "INCOMPLETE_PROFILE",
           "Complete the required fields",
-          missing,
+          requiredMissing,
         );
       if (p.status === "under_review") return;
       await tx.founder.update({

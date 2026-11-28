@@ -49,3 +49,49 @@ test("draft save, replacement arrays and missing submission fields", async () =>
     .send({ logo_url: "/files/2147483648" })
     .expect(422);
 });
+
+test("submit succeeds with all required fields filled and no video_url", async () => {
+  const user = await db.user.create({
+    data: {
+      name: "Founder No Video",
+      role: "founder",
+      is_verified: true,
+      email: randomUUID() + "@example.test",
+      password_hash: "disabled",
+    },
+  });
+  const token = "Bearer " + issue(user.id, "access").token;
+  const saved = await request(app)
+    .post("/founder/profile")
+    .set("Authorization", token)
+    .send({
+      company_name: "NoVideo Co",
+      sector: "fintech",
+      stage: "mvp",
+      location: "Bengaluru",
+      problem: "Manual reconciliation",
+      solution: "Automated ledger",
+      target_market: "SMBs",
+      business_model: "SaaS",
+      revenue: 0,
+      users_count: 0,
+      team_size: 2,
+      ask_amount: 5000000,
+      equity_offered: 10,
+      use_of_funds: "Engineering",
+      roadmap_1y: "Launch v1",
+      roadmap_3y: "Expand",
+      growth_plan: "Inbound",
+      competitors: "Legacy ERPs",
+      shareholding: [{ holder_name: "Founder", percentage: 100 }],
+    })
+    .expect(200);
+  expect(saved.body.completion_pct).toBe(96);
+
+  const submitted = await request(app)
+    .post("/founder/profile/submit")
+    .set("Authorization", token)
+    .send({})
+    .expect(202);
+  expect(submitted.body.status).toBe("under_review");
+});
