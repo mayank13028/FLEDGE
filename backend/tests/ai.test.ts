@@ -83,9 +83,11 @@ test("payload scrubs URLs, credentials and newline-split phone numbers case-inse
     current_ai_evaluation_id: null,
     category_override: null,
     is_flagged: false,
+    updated_at: new Date(),
     round_startup_id: [
       {
         id: 1,
+        created_at: new Date(),
         startup_id: 42,
         round_name: "Seed",
         amount: BigInt(10000000),
