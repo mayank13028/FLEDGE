@@ -174,7 +174,7 @@ export default function LandingPage() {
       <Section
         tone="navy"
         className="hero-dot-bg"
-        innerClassName="pt-10 pb-20 sm:pt-14 sm:pb-24"
+        innerClassName="pt-10 pb-12 sm:pt-14 sm:pb-14"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="md:col-span-6">
@@ -214,28 +214,31 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 2. 3 Trust cards overlapping hero bottom edge + How it works (white band) */}
-      <Section tone="white" innerClassName="pb-14 sm:pb-16">
-        <div className="-mt-12 sm:-mt-14 relative z-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+      {/* 2. 3 Trust cards inside the dark zone (navy-dark) */}
+      <Section tone="navy-dark" innerClassName="py-10 sm:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {TRUST_FACTS.map((fact) => {
             const Icon = fact.icon;
             return (
-              <Card
+              <div
                 key={fact.title}
-                className="p-5 flex flex-col gap-3 shadow-sm card-hover-lift"
+                className="rounded-xl border border-white/20 bg-navy p-5 flex flex-col gap-3 card-hover-lift"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-primary-tint text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-navy-dark text-premium">
                   <Icon size={18} aria-hidden="true" />
                 </div>
-                <h2 className="text-base font-semibold text-text">{fact.title}</h2>
-                <p className="text-sm text-text-muted leading-relaxed">{fact.body}</p>
-              </Card>
+                <h2 className="text-base font-semibold text-white">{fact.title}</h2>
+                <p className="text-sm text-navy-muted leading-relaxed">{fact.body}</p>
+              </div>
             );
           })}
         </div>
+      </Section>
 
-        {/* How it works with Founder / Investor tabs */}
-        <div className="mt-14 sm:mt-16 scroll-reveal">
+      {/* 3. How it works (primary-tint band) */}
+      <FeatherDivider variant="sweep" from="navy-dark" to="primary-tint" />
+      <Section tone="primary-tint" innerClassName="pt-12 pb-14 sm:pt-14 sm:pb-16">
+        <div className="scroll-reveal">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">
@@ -296,8 +299,8 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 3. AI Rubric (ai band) */}
-      <FeatherDivider topTone="white" bottomTone="ai" />
+      {/* 4. AI Rubric (ai band) */}
+      <FeatherDivider variant="sweep" from="primary-tint" to="ai" flip />
       <Section tone="ai" innerClassName="py-12 sm:py-16">
         <div className="scroll-reveal">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -351,8 +354,8 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 4. Consent flow (cream band) */}
-      <FeatherDivider topTone="ai" bottomTone="cream" flip />
+      {/* 5. Consent flow (cream band) */}
+      <FeatherDivider variant="sweep" from="ai" to="cream" />
       <Section tone="cream" innerClassName="py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center scroll-reveal">
           <div className="lg:col-span-6">
@@ -476,8 +479,8 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 5. Normal vs Premium (premium band, --ink) */}
-      <FeatherDivider topTone="cream" bottomTone="premium" />
+      {/* 6. Normal vs Premium (premium band, --ink) */}
+      <FeatherDivider variant="sweep" from="cream" to="premium" flip />
       <Section tone="premium" innerClassName="py-12 sm:py-16">
         <div className="scroll-reveal">
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
@@ -563,10 +566,11 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 6. Pricing (white band, real /plans data) */}
-      <FeatherDivider topTone="premium" bottomTone="white" flip />
-      {showPricing && (
-        <Section tone="white" id="plans" innerClassName="py-12 sm:py-16">
+      {/* 7. Pricing (white band, real /plans data) */}
+      {showPricing ? (
+        <>
+          <FeatherDivider variant="sweep" from="premium" to="white" />
+          <Section tone="white" id="plans" innerClassName="py-12 sm:py-16">
           <div className="scroll-reveal">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">
               Investor plans
@@ -656,10 +660,14 @@ export default function LandingPage() {
             )}
           </div>
         </Section>
+        <FeatherDivider variant="sweep" from="white" to="muted" flip />
+        </>
+      ) : (
+        <FeatherDivider variant="sweep" from="premium" to="muted" flip />
       )}
 
-      {/* 7. FAQ (--surface-muted) */}
-      <Section tone="muted" className="border-t border-border" innerClassName="py-12 sm:py-16">
+      {/* 8. FAQ (--surface-muted) */}
+      <Section tone="muted" innerClassName="py-12 sm:py-16">
         <div className="scroll-reveal">
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">
             Frequently asked questions
@@ -687,7 +695,8 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 8. Final CTA band (--cta, --ink text, --ink button) */}
+      {/* 9. Final CTA band (--cta, --ink text, --ink button) */}
+      <FeatherDivider variant="sweep" from="muted" to="cta" />
       <Section tone="cta" innerClassName="py-12 sm:py-14">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="max-w-xl">
@@ -718,11 +727,11 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* 9. Footer on navy */}
+      {/* 10. Footer on navy */}
+      <FeatherDivider variant="sweep" from="cta" to="navy" flip />
       <Section
         as="footer"
         tone="navy"
-        className="border-t border-white/20"
         innerClassName="py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <Link to="/" className="inline-flex items-center min-h-[44px] rounded-md focus-visible:outline-white">

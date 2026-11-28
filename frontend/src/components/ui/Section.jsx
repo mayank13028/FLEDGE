@@ -1,13 +1,15 @@
 import { clsx } from "clsx";
 
 const TONES = {
-  navy:    "bg-navy text-white",
-  white:   "bg-surface text-text",
-  muted:   "bg-surface-muted text-text",
-  ai:      "bg-ai-bg text-navy",
-  cream:   "bg-premium-tint text-ink",
-  premium: "bg-ink text-white",
-  cta:     "bg-cta text-ink",
+  navy:          "bg-navy text-white",
+  "navy-dark":   "bg-navy-dark text-white",
+  "primary-tint":"bg-primary-tint text-text",
+  white:         "bg-surface text-text",
+  muted:         "bg-surface-muted text-text",
+  ai:            "bg-ai-bg text-navy",
+  cream:         "bg-premium-tint text-ink",
+  premium:       "bg-ink text-white",
+  cta:           "bg-cta text-ink",
 };
 
 export function Section({
