@@ -1,8 +1,22 @@
-import { Link, Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { setInvestorNotVerifiedHandler } from "../lib/api";
 
 export default function InvestorLayout() {
   const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setInvestorNotVerifiedHandler(() => {
+      navigate("/investor/onboarding", {
+        replace: true,
+        state: { verificationRequired: true },
+      });
+    });
+    return () => setInvestorNotVerifiedHandler(null);
+  }, [navigate]);
+
   return (
     <div className="min-h-screen bg-surface text-text flex flex-col">
       <nav className="flex items-center gap-6 px-6 py-4 border-b border-border">

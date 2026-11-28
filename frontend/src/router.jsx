@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { PageSkeleton } from "./components/PageSkeleton";
-import { GuestOnly, RequireAuth, RequireRole } from "./components/RouteGuards";
+import { GuestOnly, RequireApprovedInvestor, RequireAuth, RequireRole } from "./components/RouteGuards";
 import PublicLayout from "./layouts/PublicLayout";
 import FounderLayout from "./layouts/FounderLayout";
 import InvestorLayout from "./layouts/InvestorLayout";
@@ -92,7 +92,13 @@ export const router = createBrowserRouter([
   },
   {
     path: "/startups",
-    element: <RequireRole roles={["investor"]}><InvestorLayout /></RequireRole>,
+    element: (
+      <RequireRole roles={["investor"]}>
+        <RequireApprovedInvestor>
+          <InvestorLayout />
+        </RequireApprovedInvestor>
+      </RequireRole>
+    ),
     children: [
       { index: true, element: wrap(<StartupDiscoveryPage />) },
       { path: ":id",          element: wrap(<StartupDetailPage />) },

@@ -6,9 +6,14 @@ const REFRESH_KEY = "fledge_refresh_token";
 
 let refreshPromise = null;
 let onAuthExpired = null;
+let onInvestorNotVerified = null;
 
 export function setAuthExpiredHandler(handler) {
   onAuthExpired = handler;
+}
+
+export function setInvestorNotVerifiedHandler(handler) {
+  onInvestorNotVerified = handler;
 }
 
 export function getTokens() {
@@ -130,7 +135,16 @@ async function request(path, options = {}, retried = false) {
     ? await res.json().catch(() => null)
     : null;
 
-  if (!res.ok) return normalizeError(parsed, res.status);
+  if (!res.ok) {
+    if (
+      res.status === 403 &&
+      parsed?.error?.code === "INVESTOR_NOT_VERIFIED" &&
+      onInvestorNotVerified
+    ) {
+      onInvestorNotVerified(parsed.error);
+    }
+    return normalizeError(parsed, res.status);
+  }
   return normalizeSuccess(parsed);
 }
 
