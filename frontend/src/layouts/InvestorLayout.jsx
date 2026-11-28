@@ -24,7 +24,7 @@ export default function InvestorLayout() {
     <div className="min-h-screen bg-surface text-text flex flex-col">
       <nav aria-label="Investor navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 sm:px-6 py-3 border-b border-border">
         <Link to="/" className="inline-flex items-center min-h-[44px] mr-2 rounded-md">
-          <Logo size={28} />
+          <Logo size={36} />
         </Link>
         <Link to="/investor/dashboard" className="text-sm hover:text-primary py-1">Dashboard</Link>
         <Link to="/startups" className="text-sm hover:text-primary py-1">Discover</Link>

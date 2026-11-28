@@ -18,7 +18,7 @@ export default function PublicLayout() {
             to="/"
             className="inline-flex items-center min-h-[44px] rounded-md"
           >
-            <Logo size={28} />
+            <Logo size={36} />
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             {isAuthenticated ? (

@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 
-export function Logo({ size = 32, withWordmark = true, reversed = false, className }) {
+export function Logo({ size = 36, withWordmark = true, reversed = false, className }) {
   const strokeMain = reversed ? "#ffffff" : "var(--primary)";
 
   return (

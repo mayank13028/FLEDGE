@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { api } from "../../lib/api";
 import { Logo } from "../../components/Logo";
-import { Badge, Card, Skeleton } from "../../components/ui";
+import { Card, Skeleton } from "../../components/ui";
 import { CategoryBadge, LockedOverlay } from "../../components/domain";
+import { FeatherFan } from "../../components/domain/FeatherFan";
 
 const RUBRIC = [
   { label: "Traction", weight: 20, segCls: "bg-primary text-white", swatchCls: "bg-primary" },
@@ -25,16 +26,6 @@ const RUBRIC = [
   { label: "Future planning", weight: 15, segCls: "bg-ink text-white", swatchCls: "bg-ink" },
   { label: "Product", weight: 10, segCls: "bg-success-text text-white", swatchCls: "bg-success-text" },
   { label: "Ask realism", weight: 10, segCls: "bg-text-muted text-white", swatchCls: "bg-text-muted" },
-];
-
-const EXAMPLE_CRITERIA = [
-  { name: "Traction", score: 8.2 },
-  { name: "Team", score: 7.8 },
-  { name: "Market", score: 8.0 },
-  { name: "Funding history", score: 6.5 },
-  { name: "Future planning", score: 7.5 },
-  { name: "Product", score: 8.4 },
-  { name: "Ask realism", score: 7.4 },
 ];
 
 const TRUST_FACTS = [
@@ -194,59 +185,9 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right side (md and up): Example evaluation card on flat tint panel */}
-            <div className="hidden md:block md:col-span-6 lg:col-span-6">
-              <div className="rounded-xl bg-primary-tint border border-border p-4 lg:p-5">
-                <Card variant="premium" className="p-5 flex flex-col gap-4">
-                  <div className="flex items-start justify-between gap-3 border-b border-border-soft pb-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-semibold text-ink">
-                          Kaveri ColdChain
-                        </span>
-                        <Badge>Example</Badge>
-                      </div>
-                      <p className="text-xs text-text-muted mt-0.5">
-                        AgriTech · Revenue · Bengaluru
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <CategoryBadge category="premium" />
-                      <span className="text-sm font-semibold text-ink tabular-nums">
-                        77 / 100
-                      </span>
-                    </div>
-                  </div>
-
-                  <ul className="grid grid-cols-1 gap-2" aria-label="Example rubric criteria">
-                    {EXAMPLE_CRITERIA.map((item) => {
-                      const pct = Math.round((item.score / 10) * 100);
-                      return (
-                        <li key={item.name} className="flex items-center gap-3 text-xs">
-                          <span className="w-28 shrink-0 text-text font-medium truncate">
-                            {item.name}
-                          </span>
-                          <div className="flex-1 h-2 rounded-full bg-border-soft border border-border overflow-hidden">
-                            <div
-                              className="h-full bg-primary"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                          <span className="w-10 text-right font-semibold text-ink tabular-nums">
-                            {item.score.toFixed(1)}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  <div className="rounded-lg bg-ai-bg border border-ink/25 px-3.5 py-2.5 text-xs text-ink leading-relaxed">
-                    <span className="font-semibold">AI evaluation summary: </span>
-                    Strong unit economics across 14 rural cold-storage hubs with clear
-                    use-of-funds milestones; working-capital cycle remains a watchpoint.
-                  </div>
-                </Card>
-              </div>
+            {/* Right side (md and up) / below hero text on mobile: FeatherFan */}
+            <div className="md:col-span-6 lg:col-span-6">
+              <FeatherFan />
             </div>
           </div>
         </div>
