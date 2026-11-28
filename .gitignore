@@ -15,3 +15,8 @@ uploads/
 *.log
 .DS_Store
 Thumbs.db
+.impeccable/
+.taste-skill/
+unslop/
+skills-lock.json
+.agents/
