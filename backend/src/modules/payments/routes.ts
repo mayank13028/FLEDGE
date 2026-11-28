@@ -113,7 +113,7 @@ export async function subStatus(investor_id: number) {
       orderBy: { end_date: "desc" },
     })) ??
     (await db.subscription.findFirst({
-      where: { investor_id },
+      where: { investor_id, status: { not: "pending" } },
       orderBy: { id: "desc" },
     }));
   const is_active = Boolean(

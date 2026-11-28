@@ -3,9 +3,11 @@ import { criteria, score } from "./scoring.js";
 import { env } from "../../config/env.js";
 const scrub = (s: string | null) =>
   (s ?? "")
-    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[redacted]")
-    .replace(/(?:\+?\d[ ()-]*){10,15}/g, "[redacted]")
-    .replace(/[\u0000-\u001f]/g, " ");
+    .replace(/[\u0000-\u001f]/g, " ")
+    .replace(/[\p{L}\p{N}_.+-]+@[\p{L}\p{N}_.-]+\.[A-Za-z]{2,}/gu, "[redacted]")
+    .replace(/(?:https?|ftp):\/\//gi, "[redacted]")
+    .replace(/(?:password|api[_ -]?key|passwd)\s*[:=]/gi, "[redacted]")
+    .replace(/(?:\+?\d[\s()-]*){10,}/g, "[redacted]");
 export function payload(
   p: Founder & { round_startup_id: Round[]; holding_startup_id: Holding[] },
 ) {

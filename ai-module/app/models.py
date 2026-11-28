@@ -1,4 +1,5 @@
 import re
+from collections.abc import Collection
 from datetime import date
 from typing import Annotated, Generic, Literal, TypeVar
 
@@ -12,21 +13,65 @@ class Strict(BaseModel):
 
 
 PRIVATE = re.compile(
-    r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:https?|ftp)://|(?:\+?\d[\s()-]*){10,15}(?!\d)|(?:password|api[_ -]?key|passwd)\s*[:=]",
+    r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:https?|ftp)://|(?:\+?\d[\s()-]*){10,}|(?:password|api[_ -]?key|passwd)\s*[:=]",
     re.IGNORECASE,
 )
+DIGIT_RUN = re.compile(r"\d{10,}")
+PHONE_PREFIX = re.compile(r"(?:\+|\d[\s()-]*)$")
+PAISE_SUFFIX = re.compile(r"\s*paise\b", re.IGNORECASE)
 
 
-def validate_tree(value: object, limit: int) -> None:
+def _has_private_data(
+    value: str,
+    *,
+    allow_paise: bool = False,
+    allowed_amounts: frozenset[str] = frozenset(),
+) -> bool:
+    if not allow_paise:
+        return bool(PRIVATE.search(value))
+    parts: list[str] = []
+    last = 0
+    for match in DIGIT_RUN.finditer(value):
+        token = match.group(0)
+        tail = value[match.end() :]
+        if not PHONE_PREFIX.search(value[last : match.start()]) and (
+            token in allowed_amounts or PAISE_SUFFIX.match(tail)
+        ):
+            parts.append(value[last : match.start()])
+            parts.append("amt")
+            last = match.end()
+    sanitized = "".join(parts) + value[last:] if parts else value
+    return bool(PRIVATE.search(sanitized))
+
+
+def _walk_tree(
+    value: object,
+    limit: int,
+    *,
+    allow_paise: bool = False,
+    allowed_amounts: frozenset[str] = frozenset(),
+) -> None:
     if isinstance(value, str):
-        if len(value) > limit or PRIVATE.search(value):
+        if len(value) > limit or _has_private_data(
+            value, allow_paise=allow_paise, allowed_amounts=allowed_amounts
+        ):
             raise ValueError("Field contains private data or exceeds length limit")
     elif isinstance(value, dict):
         for item in value.values():
-            validate_tree(item, limit)
+            _walk_tree(item, limit, allow_paise=allow_paise, allowed_amounts=allowed_amounts)
     elif isinstance(value, list):
         for item in value:
-            validate_tree(item, limit)
+            _walk_tree(item, limit, allow_paise=allow_paise, allowed_amounts=allowed_amounts)
+
+
+def validate_tree(value: object, limit: int) -> None:
+    _walk_tree(value, limit)
+
+
+def validate_output_tree(
+    value: object, limit: int, allowed_amounts: Collection[str] = ()
+) -> None:
+    _walk_tree(value, limit, allow_paise=True, allowed_amounts=frozenset(allowed_amounts))
 
 
 class Input(Strict):

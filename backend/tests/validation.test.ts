@@ -45,3 +45,41 @@ test("unknown fields, oversized input and rate limits", async () => {
     .expect(429);
   expect(r.body.error.code).toBe("RATE_LIMIT");
 });
+test("paginated routes accept query params and investor reject accepts optional reason", async () => {
+  const adminActor = await actor("admin");
+  const invWithReason = await actor("investor", "pending");
+  const invEmpty = await actor("investor", "pending");
+  const invNoBody = await actor("investor", "pending");
+  const history = await request(app)
+    .get("/subscriptions/history?page=2&limit=5")
+    .set("authorization", invWithReason.token)
+    .expect(200);
+  expect(history.body.meta).toMatchObject({ page: 2, limit: 5 });
+  const reports = await request(app)
+    .get("/reports/mine?page=2&limit=5")
+    .set("authorization", invWithReason.token)
+    .expect(200);
+  expect(reports.body.meta).toMatchObject({ page: 2, limit: 5 });
+  const rejectedWithReason = await request(app)
+    .post(`/admin/investors/${invWithReason.investor!.id}/reject`)
+    .set("authorization", adminActor.token)
+    .send({ reason: "Incomplete registration documents" })
+    .expect(200);
+  expect(rejectedWithReason.body.verification_status).toBe("rejected");
+  const rejectedEmpty = await request(app)
+    .post(`/admin/investors/${invEmpty.investor!.id}/reject`)
+    .set("authorization", adminActor.token)
+    .send({})
+    .expect(200);
+  expect(rejectedEmpty.body.verification_status).toBe("rejected");
+  const rejectedNoBody = await request(app)
+    .post(`/admin/investors/${invNoBody.investor!.id}/reject`)
+    .set("authorization", adminActor.token)
+    .expect(200);
+  expect(rejectedNoBody.body.verification_status).toBe("rejected");
+  await request(app)
+    .post(`/admin/investors/${invNoBody.investor!.id}/approve`)
+    .set("authorization", adminActor.token)
+    .send({ reason: "not allowed" })
+    .expect(422);
+});

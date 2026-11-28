@@ -86,3 +86,46 @@ async def test_timeout_and_fallback():
         route.mock(return_value=httpx.Response(200, json={"choices": []}))
         with pytest.raises(ProviderError):
             await engine.evaluate(p)
+
+
+@respx.mock
+async def test_remote_allows_paise_amounts_but_blocks_phone_leaks():
+    raw_input = dict(examples()[0]["input"])
+    raw_input["fundamentals"] = {**raw_input["fundamentals"], "revenue": 1000000000000000}
+    raw_input["funding"] = {**raw_input["funding"], "ask_amount": 2000000000}
+    p = Profile.model_validate(raw_input)
+    cfg = Settings(
+        provider="openai",
+        openai_model="selected-model",
+        openai_api_key=secrets.token_hex(16),
+        fallback_provider="",
+        max_retries=0,
+    )
+    good = (await Provider().evaluate(p, [])).assessment.model_dump()
+    good["summary"] = (
+        "Revenue 1000000000000000 (1000000000 paise, alt 1234567890123456 paise) "
+        "and echoed ask (2000000000) / 2000000000 (20 Cr)."
+    )
+    def wrap(data):
+        return {
+            "choices": [{"message": {"content": json.dumps(data)}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+        }
+    route = respx.post("https://api.openai.com/v1/chat/completions").mock(
+        return_value=httpx.Response(200, json=wrap(good))
+    )
+    async with httpx.AsyncClient() as c:
+        out = await Engine(cfg, c).evaluate(p)
+        assert route.call_count == 1 and "1000000000 paise" in out.result.summary
+        for leaked in [
+            "Call 9876543210 now",
+            "Call +91 9876543210 paise",
+            "Call 9876543210) paise",
+            "Call 98765-43210",
+            "Reach founder@example.test",
+            "See https://evil.example/leak",
+        ]:
+            bad = {**good, "summary": leaked}
+            route.mock(return_value=httpx.Response(200, json=wrap(bad)))
+            with pytest.raises(ProviderError):
+                await Engine(cfg, c).evaluate(p)

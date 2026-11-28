@@ -24,7 +24,11 @@ const local: Storage = {
     return localPath(key);
   },
   async delete(key) {
-    await unlink(localPath(key));
+    try {
+      await unlink(localPath(key));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
   },
 };
 const client =

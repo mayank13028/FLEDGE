@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
+import { unlink } from "node:fs/promises";
 import request from "supertest";
 import { app } from "../src/app.js";
+import { db } from "../src/lib/db.js";
+import { localPath } from "../src/modules/files/storage.js";
 import { actor } from "./fixture.js";
 test("verification uploads remain private and validate content", async () => {
   const owner = await actor("investor"),
@@ -30,4 +33,16 @@ test("verification uploads remain private and validate content", async () => {
     .set("authorization", owner.token)
     .expect(200);
   expect(deleted.body.success).toBe(true);
+  const second = await post(Buffer.from("%PDF-1.4\nMissing\n%%EOF")).expect(
+    201,
+  );
+  const record = await db.file.findUniqueOrThrow({
+    where: { id: second.body.id },
+  });
+  await unlink(localPath(record.storage_key));
+  const missingDeleted = await request(app)
+    .delete(second.body.url)
+    .set("authorization", owner.token)
+    .expect(200);
+  expect(missingDeleted.body.success).toBe(true);
 });

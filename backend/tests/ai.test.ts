@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, describe, beforeEach, afterEach, vi } from "vitest";
 import request from "supertest";
 import { app } from "../src/app.js";
 import { actor, profile } from "./fixture.js";
@@ -45,4 +45,167 @@ test("complete submission, deterministic mock and immutable history", async () =
     .expect(200);
   expect(r.body.status).toBe("live");
   expect(r.body.ai_evaluation.category).toBe("premium");
+});
+test("payload scrubs URLs, credentials and newline-split phone numbers case-insensitively", () => {
+  const sample = {
+    id: 42,
+    created_at: new Date(),
+    user_id: 1,
+    company_name: "Demo",
+    tagline: null,
+    logo_url: null,
+    sector: "fintech",
+    stage: "mvp",
+    location: "Pune",
+    founded_on: null,
+    website: null,
+    problem: "See HTTPS://evil.example/deck and ftp://files.example.org/a",
+    solution: "Password: secretValue123 API_KEY=topsecret passwd: abc",
+    target_market: "Call 98765\n43210 or 98765\t43211 or founder@example.test",
+    business_model: "B2B SaaS",
+    revenue: BigInt(1000000000),
+    users_count: 100,
+    team_size: 4,
+    ask_amount: BigInt(500000000),
+    equity_offered: 10,
+    use_of_funds: "Hiring",
+    roadmap_1y: "Grow",
+    roadmap_3y: "Scale",
+    growth_plan: "IDs 1234567890123456789012345 and 12345 67890 12345 67890 12345",
+    competitors: "café@example.com and founder@büro.de",
+    deck_url: null,
+    financials_url: null,
+    video_url: null,
+    status: "draft",
+    views_count: 0,
+    completion_pct: 80,
+    submitted_at: null,
+    current_ai_evaluation_id: null,
+    category_override: null,
+    is_flagged: false,
+    round_startup_id: [
+      {
+        id: 1,
+        startup_id: 42,
+        round_name: "Seed",
+        amount: BigInt(10000000),
+        investors: "http://angel.example/list",
+        raised_on: null,
+      },
+    ],
+    holding_startup_id: [],
+  } as Parameters<typeof payload>[0];
+  const serialized = JSON.stringify(payload(sample));
+  for (const leaked of [
+    "HTTPS://",
+    "ftp://",
+    "http://",
+    "Password:",
+    "API_KEY=",
+    "passwd:",
+    "98765",
+    "43210",
+    "43211",
+    "1234567890",
+    "12345",
+    "67890",
+    "founder@example.test",
+    "café@example.com",
+    "founder@büro.de",
+    "café",
+    "büro.de",
+  ]) {
+    expect(serialized).not.toContain(leaked);
+  }
+});
+describe("evaluate client retry and circuit breaker isolation", () => {
+  const input = {
+    startup_id: 77,
+    company: { name: "Acme", sector: "saas", stage: "mvp", location: "Pune", founded_on: "" },
+    fundamentals: {
+      problem: "Problem",
+      solution: "Solution",
+      target_market: "Market",
+      business_model: "SaaS",
+      revenue: 1000000000,
+      users_count: 100,
+      team_size: 5,
+    },
+    funding: {
+      previous_rounds: [],
+      shareholding: [{ holder: "Founders", percentage: 100 }],
+      ask_amount: 500000000,
+      equity_offered: 10,
+      use_of_funds: "Product",
+    },
+    future_planning: {
+      roadmap_1y: "Ship",
+      roadmap_3y: "Scale",
+      growth_plan: "Sales",
+      competitors: "Others",
+    },
+  } as Parameters<typeof mockEvaluator>[0];
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    vi.stubEnv("AI_MOCK", "false");
+    vi.stubEnv("AI_MODULE_URL", "http://ai.local");
+    vi.stubEnv("AI_MODULE_API_KEY", "test-key");
+    vi.stubEnv("AI_MAX_RETRIES", "1");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+    vi.resetModules();
+  });
+
+  test("400 and 422 fail fast without retrying or tripping the circuit breaker", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("bad input", { status: 400 }))
+      .mockResolvedValueOnce(new Response("unprocessable", { status: 422 }))
+      .mockResolvedValueOnce(new Response("unprocessable", { status: 422 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(mockEvaluator(input)), { status: 200 }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const { evaluate } = await import("../src/modules/ai/client.js");
+    await expect(evaluate(input)).rejects.toThrow("Evaluation service rejected request");
+    await expect(evaluate(input)).rejects.toThrow("Evaluation service rejected request");
+    await expect(evaluate(input)).rejects.toThrow("Evaluation service rejected request");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const result = await evaluate(input);
+    expect(result.startup_id).toBe(77);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  test("429 retries, trips breaker after 3 failures, and resets both failures and openUntil after cooldown", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(() => Promise.resolve(new Response("rate limited", { status: 429 })));
+    vi.stubGlobal("fetch", fetchMock);
+    const { evaluate } = await import("../src/modules/ai/client.js");
+    for (let i = 0; i < 3; i++) {
+      await expect(evaluate(input)).rejects.toThrow("Evaluation service unavailable");
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+    await expect(evaluate(input)).rejects.toThrow("Evaluation service temporarily unavailable");
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+
+    vi.advanceTimersByTime(30000);
+    fetchMock.mockReset();
+    fetchMock
+      .mockResolvedValueOnce(new Response("err", { status: 500 }))
+      .mockResolvedValueOnce(new Response("err", { status: 500 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(mockEvaluator(input)), { status: 200 }),
+      );
+    await expect(evaluate(input)).rejects.toThrow("Evaluation service unavailable");
+    const recovered = await evaluate(input);
+    expect(recovered.startup_id).toBe(77);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });

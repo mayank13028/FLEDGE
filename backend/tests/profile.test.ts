@@ -38,4 +38,14 @@ test("draft save, replacement arrays and missing submission fields", async () =>
     .expect(422);
   expect(result.body.error.details).toContain("shareholding");
   expect(completion({}).percent).toBe(0);
+  await request(app)
+    .post("/founder/profile")
+    .set("Authorization", token)
+    .send({ logo_url: "/files/99999999999" })
+    .expect(422);
+  await request(app)
+    .post("/founder/profile")
+    .set("Authorization", token)
+    .send({ logo_url: "/files/2147483648" })
+    .expect(422);
 });

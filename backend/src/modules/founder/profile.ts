@@ -2,7 +2,10 @@ import { z } from "zod";
 import { clean, https } from "../../lib/http.js";
 const number = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const percent = z.number().min(0).max(100);
-const file = z.string().regex(/^\/files\/[1-9]\d*$/);
+const file = z
+  .string()
+  .regex(/^\/files\/[1-9]\d*$/)
+  .refine((s) => Number(s.slice(7)) <= 2147483647, "Invalid file id");
 export const profileBody = z
   .object({
     company_name: clean(160),

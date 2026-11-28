@@ -88,3 +88,22 @@ test("signed verify, raw webhook replay, renewal and expiry", async () => {
     }),
   ).toBe(1);
 });
+test("abandoned pending checkout does not report an unpaid plan on /subscriptions/me", async () => {
+  const { token } = await actor("investor", "approved");
+  await request(app)
+    .post("/subscriptions/checkout")
+    .set("authorization", token)
+    .send({ plan: "monthly" })
+    .expect(201);
+  const res = await request(app)
+    .get("/subscriptions/me")
+    .set("authorization", token)
+    .expect(200);
+  expect(res.body).toEqual({
+    plan: "free",
+    end_date: null,
+    days_left: 0,
+    is_active: false,
+    renewal_cancelled: false,
+  });
+});

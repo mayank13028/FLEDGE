@@ -40,8 +40,12 @@ def test_private_inputs_and_logs(caplog):
         for private in [
             "private@example.test",
             "https://example.test/deck",
+            "HTTPS://EXAMPLE.TEST/deck",
             "call +91 98765 43210",
+            "call 9876543210",
+            "1000000000 paise",
             "password=sample",
+            "API_KEY=sample",
         ]:
             p["fundamentals"]["problem"] = private
             r = c.post("/evaluate", json=p)
