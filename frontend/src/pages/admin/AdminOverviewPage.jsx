@@ -43,7 +43,7 @@ export default function AdminOverviewPage() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="metric-strip">
           {statCards.map(({ label, value, to }) => (
             <Card key={label} className="p-5 text-center flex flex-col justify-between">
               <div>
@@ -81,7 +81,7 @@ export default function AdminOverviewPage() {
             <Link
               key={to}
               to={to}
-              className="block rounded-lg border border-border-soft bg-surface px-4 py-3 text-sm font-medium text-text hover:border-border hover:bg-surface-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="block border-b border-border px-1 py-4 text-sm font-medium text-text hover:border-border hover:bg-surface-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {label}
             </Link>

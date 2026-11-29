@@ -12,7 +12,7 @@ import { Badge, Button, Card } from "../ui";
 import { CategoryBadge } from "./CategoryBadge";
 import { LockedOverlay } from "./LockedOverlay";
 
-function CardLogo({ logoUrl, companyName }) {
+export function CardLogo({ logoUrl, companyName }) {
   const [src, setSrc] = useState(null);
   const [failed, setFailed] = useState(false);
   const isFile = isProtectedFilePath(logoUrl);
@@ -53,7 +53,7 @@ function CardLogo({ logoUrl, companyName }) {
   if (!src || failed) {
     return (
       <div
-        className="h-12 w-12 shrink-0 rounded-lg border border-border bg-surface-muted flex items-center justify-center text-sm font-semibold text-ink select-none"
+        className="h-12 w-12 shrink-0 rounded-full border border-border bg-surface-muted flex items-center justify-center text-sm font-semibold text-ink select-none"
         aria-hidden="true"
       >
         {initials || "S"}
@@ -69,7 +69,7 @@ function CardLogo({ logoUrl, companyName }) {
       width={48}
       height={48}
       onError={() => setFailed(true)}
-      className="h-12 w-12 shrink-0 rounded-lg border border-border object-cover bg-surface"
+      className="h-12 w-12 shrink-0 rounded-full border border-border object-cover bg-surface"
     />
   );
 }
@@ -88,6 +88,7 @@ export const StartupCard = memo(function StartupCard({
       variant={isPremium ? "premium" : "default"}
       className={clsx(
         "p-5 h-full flex flex-col justify-between gap-4",
+        !isPremium && "directory-entry",
         isPremium && "bg-premium-tint/20"
       )}
     >

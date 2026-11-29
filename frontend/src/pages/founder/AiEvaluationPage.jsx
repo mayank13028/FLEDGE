@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { EvaluationFan } from "../../components/domain/EvaluationFan";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,7 +14,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { api } from "../../lib/api";
-import { formatDate } from "../../lib/format";
+import { criterionLabel, formatDate } from "../../lib/format";
 import {
   Button,
   Card,
@@ -28,16 +29,6 @@ import { AIScore, CategoryBadge, StatusBadge } from "../../components/domain";
 const POLL_INTERVAL_MS = 4000;
 const POLL_MAX_MS = 5 * 60 * 1000;
 const HISTORY_LIMIT = 10;
-
-const CRITERION_LABELS = {
-  traction: "Traction",
-  team: "Team",
-  market: "Market",
-  funding_history: "Funding History",
-  future_planning: "Future Planning",
-  product: "Product",
-  ask_realism: "Ask Realism",
-};
 
 const FIELD_LABELS = {
   company_name: "Company name",
@@ -69,7 +60,7 @@ function labelForKey(map, key) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function CriterionRow({ name, score, reason }) {
+function CriterionRow({ id, name, score, reason }) {
   const numScore = Number(score ?? 0);
   const clamped = Math.min(10, Math.max(0, numScore));
   const pct = Math.round((clamped / 10) * 100);
@@ -81,7 +72,7 @@ function CriterionRow({ name, score, reason }) {
         : "bg-accent border-r border-ink";
 
   return (
-    <div className="py-3.5 border-b border-border-soft last:border-b-0 flex flex-col gap-1.5">
+    <div id={id} tabIndex={-1} className="criterion-row py-3.5 border-b border-border-soft last:border-b-0 flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-text">{name}</span>
         <span className="text-sm font-semibold text-text tabular-nums">
@@ -107,6 +98,7 @@ function CriterionRow({ name, score, reason }) {
 }
 
 function EvaluationDetails({ evaluation, categoryOverride }) {
+  const chartId = useId();
   if (!evaluation) return null;
   const effectiveCategory = categoryOverride ?? evaluation.category ?? "normal";
   const criteriaEntries = Object.entries(evaluation.criteria_scores ?? {});
@@ -137,7 +129,11 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
             <h2 className="text-sm font-semibold text-text">Overall AI Score</h2>
             <CategoryBadge category={effectiveCategory} />
           </div>
-          <AIScore score={evaluation.total_score} />
+          {criteriaEntries.length > 0 && evaluation.total_score != null ? (
+            <EvaluationFan entries={criteriaEntries} total={evaluation.total_score} chartId={chartId} />
+          ) : (
+            <AIScore score={evaluation.total_score} />
+          )}
           {categoryOverride && (
             <p className="text-xs text-text-muted">
               Category set to <strong className="text-ink">{categoryOverride}</strong> by
@@ -181,7 +177,8 @@ function EvaluationDetails({ evaluation, categoryOverride }) {
             {criteriaEntries.map(([key, score]) => (
               <CriterionRow
                 key={key}
-                name={labelForKey(CRITERION_LABELS, key)}
+                id={`${chartId}-${key}`}
+                name={criterionLabel(key)}
                 score={score}
                 reason={reasons[key]}
               />

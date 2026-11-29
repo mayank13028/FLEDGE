@@ -1,3 +1,4 @@
+import { StartupIndex } from "../../components/domain/StartupIndex";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -75,82 +76,37 @@ export default function InvestorDashboardPage() {
   const isApproved = d.verification_status === "approved";
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-7 text-ink">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border-soft pb-5">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-ink">
-              Investor Dashboard
-            </h1>
-            <StatusBadge status={d.verification_status} />
-          </div>
-          <p className="text-sm text-text-muted">
-            Overview of saved startups, active interests, and curated matches
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          {!isApproved ? (
-            <Link
-              to="/investor/onboarding"
-              className="inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
-            >
-              Complete Verification
+    <div className="role-dashboard max-w-6xl mx-auto px-4 sm:px-6 py-8 text-ink">
+      <header className="dashboard-lead investor-lead">
+        <div>
+          <div className="dashboard-context">Investor dashboard <StatusBadge status={d.verification_status} /></div>
+          <h1>{isApproved ? "Your startup shortlist" : "Investor verification"}</h1>
+          <p>{isApproved
+            ? "Return to the companies you’ve saved, or explore startups that match your interests."
+            : "An administrator reviews your organisation and proof before startup discovery opens."}</p>
+          <div className="dashboard-actions">
+            <Link className="dashboard-action" to={isApproved ? "/startups" : "/investor/onboarding"}>
+              {isApproved ? "Discover startups" : "View verification details"}<ArrowRight size={16} aria-hidden="true" />
             </Link>
-          ) : (
-            <Link
-              to="/startups"
-              className="inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
-            >
-              Discover Startups
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Unapproved notice */}
-      {!isApproved && (
-        <Card className="p-5 border-border bg-surface-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <ShieldCheck size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-semibold text-ink">
-                Verification status: {d.verification_status}
-              </p>
-              <p className="text-xs text-text-muted mt-0.5">
-                Startup discovery and recommendations unlock once an administrator
-                approves your organisation.
-              </p>
-            </div>
           </div>
-          <Link
-            to="/investor/onboarding"
-            className="inline-flex items-center justify-center min-h-[44px] rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-muted shrink-0"
-          >
-            Go to Onboarding
+        </div>
+        {isApproved ? (
+          <Link to="/investor/saved" className="shortlist-mark">
+            <Bookmark size={20} aria-hidden="true" />
+            <strong>{formatNumber(counts.saved ?? 0)}</strong>
+            <span>Saved startups <ArrowRight size={14} aria-hidden="true" /></span>
           </Link>
-        </Card>
+        ) : <ShieldCheck className="verification-mark" size={72} strokeWidth={1} aria-hidden="true" />}
+      </header>
+
+      {isApproved && <>
+      {recentlyViewed.length > 0 && (
+        <section aria-labelledby="recent-heading" className="reading-section">
+          <h2 id="recent-heading">Recently viewed</h2>
+          <StartupIndex items={recentlyViewed} resume />
+        </section>
       )}
-
-      {/* Counts + Subscription */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-5 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between text-text-muted">
-            <span className="text-xs font-medium">Saved Startups</span>
-            <Bookmark size={16} aria-hidden="true" />
-          </div>
-          <p className="text-2xl font-semibold text-ink tabular-nums">
-            {formatNumber(counts.saved ?? 0)}
-          </p>
-          <Link
-            to="/investor/saved"
-            className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
-          >
-            View saved <ArrowRight size={12} aria-hidden="true" />
-          </Link>
-        </Card>
-
+      <div className="metric-strip dashboard-metrics">
         <Card className="p-5 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between text-text-muted">
             <span className="text-xs font-medium">Connections</span>
@@ -212,6 +168,51 @@ export default function InvestorDashboardPage() {
         </Card>
       </div>
 
+      {d.saved?.length > 0 && (
+        <section aria-labelledby="saved-heading" className="reading-section">
+          <header><h2 id="saved-heading">Saved for follow-up</h2><Link to="/investor/saved">View shortlist</Link></header>
+          <StartupIndex items={d.saved} />
+        </section>
+      )}
+      {/* Recommendations */}
+      <section aria-labelledby="rec-heading" className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Compass size={18} className="text-primary" aria-hidden="true" />
+            <h2 id="rec-heading" className="text-lg font-semibold text-ink">
+              Recommended for you
+            </h2>
+          </div>
+          {isApproved && (
+            <Link
+              to="/startups"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Browse all
+            </Link>
+          )}
+        </div>
+
+        {recommendations.length === 0 ? (
+          <Card className="p-6">
+            <EmptyState
+              title="No recommendations yet"
+              description="Add the sectors and stages you’re interested in to help shape your matches."
+              action={<Link className="text-sm font-semibold text-primary underline underline-offset-4" to="/investor/onboarding">Edit investment preferences</Link>}
+            />
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {recommendations.map((s) => (
+              <StartupCard key={s.id} startup={s} />
+            ))}
+          </div>
+        )}
+      </section>
+
+
+      </>}
+
       {/* Subscription Card */}
       <Card
         variant={sub.is_active ? "premium" : "default"}
@@ -228,7 +229,7 @@ export default function InvestorDashboardPage() {
               <h2 className="text-base font-semibold text-ink capitalize">
                 {sub.plan === "free" ? "Free Tier" : `${sub.plan} Plan`}
               </h2>
-              <StatusBadge status={sub.is_active ? "active" : "expired"} />
+              {sub.plan !== "free" && <StatusBadge status={sub.is_active ? "active" : "expired"} />}
             </div>
             {sub.is_active ? (
               <p className="text-sm text-ink">
@@ -253,65 +254,6 @@ export default function InvestorDashboardPage() {
         </Link>
       </Card>
 
-      {/* Recommendations */}
-      <section aria-labelledby="rec-heading" className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Compass size={18} className="text-primary" aria-hidden="true" />
-            <h2 id="rec-heading" className="text-lg font-semibold text-ink">
-              Recommendations
-            </h2>
-          </div>
-          {isApproved && (
-            <Link
-              to="/startups"
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Browse all
-            </Link>
-          )}
-        </div>
-
-        {recommendations.length === 0 ? (
-          <Card className="p-6">
-            <EmptyState
-              title="No recommendations yet"
-              description={
-                isApproved
-                  ? "Add interested sectors and preferred stages in your onboarding profile for tailored matches."
-                  : "Recommendations will appear once your investor account is approved."
-              }
-            />
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {recommendations.map((s) => (
-              <StartupCard key={s.id} startup={s} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Recently Viewed */}
-      <section aria-labelledby="recent-heading" className="flex flex-col gap-4">
-        <h2 id="recent-heading" className="text-lg font-semibold text-ink">
-          Recently Viewed
-        </h2>
-        {recentlyViewed.length === 0 ? (
-          <Card className="p-6">
-            <EmptyState
-              title="No recently viewed startups"
-              description="Startups you inspect from discovery will appear here."
-            />
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {recentlyViewed.map((s) => (
-              <StartupCard key={s.id} startup={s} />
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }

@@ -66,3 +66,17 @@ export async function fetchProtectedFileBlobUrl(path) {
   const blob = await res.blob();
   return URL.createObjectURL(blob);
 }
+
+const CRITERION_LABELS = {
+  traction: "Traction",
+  team: "Team",
+  market: "Market",
+  funding_history: "Funding History",
+  future_planning: "Future Planning",
+  product: "Product",
+  ask_realism: "Ask Realism",
+};
+
+export function criterionLabel(key) {
+  return CRITERION_LABELS[key] ?? key.replace(/_/g, " ");
+}

@@ -1,27 +1,63 @@
+import { founderInterestsQuery } from "../../lib/founderInterests";
+import { useId, useState } from "react";
+import { EvaluationFan } from "../../components/domain/EvaluationFan";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Bell,
   ClipboardCheck,
-  Clock,
   Eye,
   HeartHandshake,
   Users,
 } from "lucide-react";
 import { api } from "../../lib/api";
-import { formatDate, formatNumber } from "../../lib/format";
+import { criterionLabel, formatDate, formatNumber } from "../../lib/format";
 import {
   Button,
   Card,
-  EmptyState,
-  ProgressBar,
   Skeleton,
   SkeletonText,
 } from "../../components/ui";
 import { AIScore, CategoryBadge, StatusBadge } from "../../components/domain";
 
-function getNextStep(status, completionPct) {
+function ReviewedProfile({ evaluation }) {
+  const id = useId();
+  const [selected, select] = useState(null);
+  const entries = Object.entries(evaluation.criteria_scores);
+  const key = entries.find(([name]) => name === selected)?.[0] ?? entries[0][0];
+  return (
+    <figure className="reviewed-profile">
+      <EvaluationFan entries={entries} total={evaluation.total_score} chartId={id} onChoose={select} />
+      <figcaption id={id} aria-live="polite">
+        <strong>{criterionLabel(key)} · {evaluation.criteria_scores[key]} / 10</strong>
+        <p>{evaluation.criteria_reasons?.[key] || "No written reason available for this criterion."}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Introductions() {
+  const query = useQuery(founderInterestsQuery(1));
+  return (
+    <section className="introductions">
+      <header><h2>Investor introductions</h2><Link to="/founder/interests">View all interests</Link></header>
+      {query.isLoading ? <SkeletonText lines={3} /> : query.error ? (
+        <Button variant="secondary" onClick={() => query.refetch()}>Retry introductions</Button>
+      ) : query.data.items.length ? (
+        <ul>{query.data.items.slice(0, 3).map(item => (
+          <li key={item.id}>
+            <div><strong><Link className="text-primary" to="/founder/interests" state={{ interestId: item.id }}>{item.investor?.organisation_name || "Verified investor"}</Link></strong><time dateTime={item.created_at}>{formatDate(item.created_at)}</time></div>
+            <p className="line-clamp-2">{item.message || "Expressed interest in your startup."}</p>
+            <StatusBadge status={item.status} />
+          </li>
+        ))}</ul>
+      ) : <p>Investor introductions will appear here when someone expresses interest in your startup.</p>}
+    </section>
+  );
+}
+
+function getNextStep(status, completionPct, pendingInterests) {
   if (status === "under_review") {
     return {
       title: "AI evaluation in progress",
@@ -29,7 +65,15 @@ function getNextStep(status, completionPct) {
         "Your profile is currently under review. Profile editing is locked until evaluation finishes.",
       ctaLabel: "Check Review Status",
       to: "/founder/ai-evaluation",
-      tone: "border-primary/40 bg-primary-tint/50",
+
+    };
+  }
+  if (status === "live" && pendingInterests > 0) {
+    return {
+      title: pendingInterests === 1 ? "One investor wants to connect" : `${formatNumber(pendingInterests)} investors want to connect`,
+      description: "Read each introduction and decide whether to share your contact details.",
+      ctaLabel: "Review investor interest",
+      to: "/founder/interests",
     };
   }
   if (status === "live") {
@@ -39,7 +83,7 @@ function getNextStep(status, completionPct) {
         "Verified investors can now discover your profile. Review your AI scorecard or respond to incoming interests.",
       ctaLabel: "View AI Results",
       to: "/founder/ai-evaluation",
-      tone: "border-success-text/30 bg-success-tint/40",
+
     };
   }
   if (status === "needs_improvement") {
@@ -49,7 +93,7 @@ function getNextStep(status, completionPct) {
         "Your AI evaluation flagged missing fields or low data completeness. Address the feedback and re-submit.",
       ctaLabel: "View Feedback",
       to: "/founder/ai-evaluation",
-      tone: "border-risk-text/30 bg-risk-tint/50",
+
     };
   }
   if (completionPct >= 96) {
@@ -61,15 +105,15 @@ function getNextStep(status, completionPct) {
           : "Your profile is 100% complete. Submit it for AI evaluation to go live in the investor directory.",
       ctaLabel: "Go to AI Evaluation",
       to: "/founder/ai-evaluation",
-      tone: "border-ink/25 bg-ai-bg/50",
+
     };
   }
   return {
     title: "Finish your startup profile",
-    description: `Your profile is ${Math.round(completionPct)}% complete. Complete all required fields (96% without pitch video) to submit for AI review.`,
+    description: "Complete the required fields to send your profile for review. You can add a pitch video whenever you’re ready.",
     ctaLabel: "Continue Profile Builder",
     to: "/founder/profile",
-    tone: "border-border bg-surface-muted",
+
   };
 }
 
@@ -132,69 +176,46 @@ export default function FounderDashboardPage() {
     (d.interests_accepted ?? 0) === 0 &&
     (d.interests_declined ?? 0) === 0;
 
-  if (isBrandNewFounder) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-6">
-        <h1 className="text-2xl font-semibold text-text">Founder Dashboard</h1>
-        <Card className="p-8">
-          <EmptyState
-            title="Start your Fledge profile"
-            description="Complete your startup profile across 20 weighted fields to receive an AI evaluation and connect with verified investors."
-            action={
-              <Link
-                to="/founder/profile"
-                className="inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-primary-dark"
-              >
-                Create Startup Profile
-              </Link>
-            }
-          />
-        </Card>
-      </div>
-    );
-  }
-
-  const nextStep = getNextStep(status, completionPct);
-
+  const nextStep = getNextStep(status, completionPct, d.interests_pending ?? 0);
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-7">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border-soft pb-5">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-text">
-              Founder Dashboard
-            </h1>
-            <StatusBadge status={status} />
+    <div className="role-dashboard max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <header className="dashboard-lead founder-lead">
+        <div>
+          <div className="dashboard-context">Founder dashboard <StatusBadge status={status} /></div>
+          <h1>{isBrandNewFounder ? "Start your startup profile" : nextStep.title}</h1>
+          <p>{isBrandNewFounder
+            ? "Introduce your company, team, and funding plans. You can save your progress and return whenever you’re ready."
+            : nextStep.description}</p>
+          <div className="dashboard-actions">
+            <Link className="dashboard-action" to={nextStep.to}>
+              {isBrandNewFounder ? "Create startup profile" : nextStep.ctaLabel}<ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            {nextStep.to !== "/founder/profile" && <Link to="/founder/profile">Open profile</Link>}
           </div>
-          <p className="text-sm text-text-muted">
-            Track profile readiness, AI evaluation, and investor interest
-          </p>
         </div>
-
-        <Link
-          to="/founder/profile"
-          className="inline-flex items-center justify-center min-h-[44px] rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-text hover:bg-surface-muted w-fit"
-        >
-          Open Profile Builder
-        </Link>
-      </div>
-
+        {["live", "needs_improvement"].includes(status) && d.ai_evaluation?.total_score != null && Object.keys(d.ai_evaluation.criteria_scores ?? {}).length ? (
+          <ReviewedProfile evaluation={d.ai_evaluation} />
+        ) : <figure className="readiness-figure">
+          <svg className="completion-arc" viewBox="0 0 120 66" role="img" aria-label={`Profile completion: ${completionPct}%`}>
+            <path d="M8 58a52 52 0 0 1 104 0" fill="none" stroke="var(--border-soft)" strokeWidth="7" />
+            <path d="M8 58a52 52 0 0 1 104 0" fill="none" stroke="currentColor" strokeWidth="7"
+              pathLength="100" strokeDasharray={`${Math.max(0, Math.min(100, completionPct))} 100`} />
+            <text x="60" y="55" textAnchor="middle">{completionPct}%</text>
+          </svg>
+          <figcaption>Profile completion</figcaption>
+        </figure>}
+      </header>
+      {isBrandNewFounder ? (
+        <section aria-label="Getting started">
+          <ol className="dashboard-journey">
+            <li><strong>Build your profile</strong><p>Add your team, traction, and funding plans.</p></li>
+            <li><strong>Read your evaluation</strong><p>Submit your profile to see the score and its reasons.</p></li>
+            <li><strong>Meet investors</strong><p>Review interest and choose who can contact you.</p></li>
+          </ol>
+        </section>
+      ) : <>
       {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-text-muted">
-              Profile Completion
-            </span>
-            <StatusBadge status={status} />
-          </div>
-          <ProgressBar
-            value={completionPct}
-            tone={completionPct === 100 ? "success" : "primary"}
-          />
-        </Card>
-
+      <div className="metric-strip dashboard-metrics">
         <Card className="p-5 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between text-text-muted">
             <span className="text-xs font-medium">Profile Views</span>
@@ -252,30 +273,8 @@ export default function FounderDashboardPage() {
         </Card>
       </div>
 
-      {/* Next Step + AI Evaluation Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <Card className={`p-6 flex flex-col justify-between gap-4 ${nextStep.tone}`}>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-xs font-medium text-text-muted">
-              <Clock size={14} aria-hidden="true" />
-              Next step
-            </div>
-            <h2 className="text-lg font-semibold text-text">{nextStep.title}</h2>
-            <p className="text-sm text-text leading-relaxed">
-              {nextStep.description}
-            </p>
-          </div>
-          <div>
-            <Link
-              to={nextStep.to}
-              className="inline-flex items-center gap-2 min-h-[44px] rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
-            >
-              {nextStep.ctaLabel}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </Card>
-
+      <Introductions />
+      <div className="founder-reading">
         <Card className="p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -315,7 +314,6 @@ export default function FounderDashboardPage() {
             </Link>
           </div>
         </Card>
-      </div>
 
       {/* Recent Notifications */}
       <Card className="p-6 flex flex-col gap-4">
@@ -363,6 +361,8 @@ export default function FounderDashboardPage() {
           </ul>
         )}
       </Card>
+      </div>
+      </>}
     </div>
   );
 }

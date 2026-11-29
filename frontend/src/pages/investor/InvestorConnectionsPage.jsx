@@ -77,8 +77,9 @@ export default function InvestorConnectionsPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <Link
                       to={`/startups/${startup_id}`}
-                      className="text-sm font-semibold text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                     >
+                      <span className="contact-mark" aria-hidden="true" />
                       Startup #{startup_id}
                     </Link>
                     <div className="flex items-center gap-3">

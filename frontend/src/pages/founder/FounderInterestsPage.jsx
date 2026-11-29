@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { founderInterestsQuery } from "../../lib/founderInterests";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Check, X } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { clsx } from "clsx";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
@@ -15,7 +17,7 @@ import {
 } from "../../components/ui";
 import { StatusBadge } from "../../components/domain";
 
-const PAGE_LIMIT = 10;
+
 
 const TABS = [
   { id: "all", label: "All" },
@@ -32,16 +34,16 @@ export default function FounderInterestsPage() {
   const [activeTab, setActiveTab] = useState("all");
   const [confirmAction, setConfirmAction] = useState(null); // { id, action: "accept" | "decline", orgName }
 
-  const interestsQuery = useQuery({
-    queryKey: ["founder", "interests", page],
-    queryFn: async () => {
-      const res = await api.get(
-        `/founder/interests?page=${page}&limit=${PAGE_LIMIT}`
-      );
-      if (res.error) throw res.error;
-      return { items: res.data ?? [], meta: res.meta };
-    },
-  });
+  const interestsQuery = useQuery(founderInterestsQuery(page));
+  const { state } = useLocation();
+  const selectedLetter = useRef(null);
+  const focusedInterest = useRef(null);
+  useEffect(() => {
+    if (selectedLetter.current && focusedInterest.current !== state?.interestId) {
+      selectedLetter.current.focus();
+      focusedInterest.current = state.interestId;
+    }
+  }, [state?.interestId, interestsQuery.data]);
 
   const respondMutation = useMutation({
     mutationFn: async ({ id, action }) => {
@@ -202,7 +204,7 @@ export default function FounderInterestsPage() {
             const orgType = item.investor?.org_type;
 
             return (
-              <Card key={item.id} className="p-5 flex flex-col gap-4">
+              <article key={item.id} ref={item.id === state?.interestId ? selectedLetter : undefined} tabIndex={-1} aria-label={orgName} className="interest-letter">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                   <div className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -262,11 +264,11 @@ export default function FounderInterestsPage() {
                 </div>
 
                 {item.message && (
-                  <div className="rounded-lg border border-border-soft bg-surface-muted px-4 py-3 text-sm text-text whitespace-pre-line">
+                  <div className="letter-body text-sm text-text whitespace-pre-line">
                     {item.message}
                   </div>
                 )}
-              </Card>
+              </article>
             );
           })}
         </div>
