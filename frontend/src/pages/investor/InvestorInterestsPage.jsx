@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -115,7 +116,7 @@ export default function InvestorInterestsPage() {
                     to={`/startups/${item.startup_id}`}
                     className="text-sm font-semibold text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                   >
-                    Startup #{item.startup_id}
+                    <CompanyLogo size="sm" name={item.company_name} logoUrl={item.logo_url} /> {item.company_name || `Startup #${item.startup_id}`}
                   </Link>
                   <StatusBadge status={item.status} />
                 </div>

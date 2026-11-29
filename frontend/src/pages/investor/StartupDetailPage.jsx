@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -60,67 +61,6 @@ const SHARE_SWATCHES = [
   "bg-success-text",
   "bg-text-muted",
 ];
-
-function StartupLogo({ logoUrl, companyName }) {
-  const [resolvedSrc, setResolvedSrc] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  const isFile = isProtectedFilePath(logoUrl);
-  const extUrl = safeHttpUrl(logoUrl);
-
-  useEffect(() => {
-    setFailed(false);
-    if (!isFile) {
-      setResolvedSrc(extUrl);
-      return;
-    }
-    let active = true;
-    let objectUrl = null;
-    fetchProtectedFileBlobUrl(logoUrl)
-      .then((url) => {
-        if (!active) {
-          URL.revokeObjectURL(url);
-          return;
-        }
-        objectUrl = url;
-        setResolvedSrc(url);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [logoUrl, isFile, extUrl]);
-
-  const initials = (companyName || "S")
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-
-  if (!resolvedSrc || failed) {
-    return (
-      <div
-        className="h-16 w-16 shrink-0 rounded-xl border border-border bg-surface-muted flex items-center justify-center text-base font-semibold text-text-muted select-none"
-        aria-hidden="true"
-      >
-        {initials || "S"}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={resolvedSrc}
-      alt={`${companyName || "Startup"} logo`}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className="h-16 w-16 shrink-0 rounded-xl border border-border object-cover bg-surface"
-    />
-  );
-}
 
 function ShareholdingBar({ shareholding }) {
   if (!Array.isArray(shareholding) || shareholding.length === 0) return null;
@@ -588,7 +528,7 @@ export default function StartupDetailPage() {
       >
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="flex items-start gap-4 min-w-0">
-            <StartupLogo logoUrl={s.logo_url} companyName={s.company_name} />
+            <CompanyLogo size="lg" logoUrl={s.logo_url} name={s.company_name} />
             <div className="flex flex-col gap-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1
@@ -908,7 +848,7 @@ export default function StartupDetailPage() {
             closeInterest();
           }
         }}
-        title={`Express interest in ${s.company_name || "this startup"}`}
+        title={<span className="inline-flex items-center gap-2"><CompanyLogo size="sm" name={s.company_name} logoUrl={s.logo_url} />Express interest in {s.company_name || "this startup"}</span>}
         description="Send an introduction note to the founder. Contact details are revealed only if the founder accepts."
         footer={
           <>

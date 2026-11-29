@@ -28,7 +28,7 @@ export default function AdminLayout() {
   const { logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-surface text-text flex flex-col">
+    <div className="workspace workspace-admin min-h-screen bg-surface-muted text-text flex flex-col">
       <header className="border-b border-border bg-surface">
         <nav
           aria-label="Admin navigation"

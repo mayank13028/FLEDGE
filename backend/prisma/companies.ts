@@ -1,0 +1,36 @@
+export const companies = [
+  [
+    "KhetCool",
+    "agritech",
+    "Pune",
+    "Solar cold storage for farmer cooperatives",
+  ],
+  [
+    "NidhiLedger",
+    "fintech",
+    "Bengaluru",
+    "Invoice reconciliation for rural lenders",
+  ],
+  ["PaathLab", "edtech", "Jaipur", "Remote science labs for district schools"],
+  [
+    "SehatRelay",
+    "healthtech",
+    "Hyderabad",
+    "Diagnostic sample logistics for clinics",
+  ],
+  [
+    "SuryaMeter",
+    "cleantech",
+    "Ahmedabad",
+    "Solar fleet performance monitoring",
+  ],
+  ["DockRoster", "SaaS", "Mumbai", "Shift planning for logistics operators"],
+  ["NeemWeave", "D2C", "Surat", "Traceable cotton workwear"],
+  ["MittiSense", "agritech", "Nashik", "Irrigation sensors for grape growers"],
+  ["SetuBooks", "fintech", "Indore", "Bookkeeping for small distributors"],
+  ["BhashaKit", "edtech", "Kochi", "Local language reading practice"],
+  ["ArogyaCart", "healthtech", "Chennai", "Clinic inventory forecasting"],
+  ["LoopBrick", "cleantech", "Nagpur", "Recycled masonry for small builders"],
+  ["FleetPatch", "SaaS", "Noida", "Maintenance records for delivery fleets"],
+  ["MilletBox", "D2C", "Mysuru", "Millet breakfasts from local mills"],
+];

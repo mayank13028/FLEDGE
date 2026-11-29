@@ -1,3 +1,4 @@
+import { withCompany } from "../startups/companyIdentity.js";
 import { Router } from "express";
 import { findPhoneNumbersInText } from "libphonenumber-js/max";
 import { z } from "zod";
@@ -175,13 +176,16 @@ export async function connections(
     db.connection.count({ where }),
   ]);
   return paged(
-    rows.map((r) => ({
-      id: r.id,
-      interest_id: r.interest_id,
-      startup_id: r.startup_id,
-      created_at: r.created_at,
-      contact: side === "investor" ? r.startup.user : r.investor.user,
-    })),
+    await withCompany(
+      uid,
+      rows.map((r) => ({
+        id: r.id,
+        interest_id: r.interest_id,
+        startup_id: r.startup_id,
+        created_at: r.created_at,
+        contact: side === "investor" ? r.startup.user : r.investor.user,
+      })),
+    ),
     total,
     p,
   );
@@ -232,7 +236,7 @@ for (const [router, side] of [
         }),
         db.interest.count({ where }),
       ]);
-      res.json(paged(rows, total, p));
+      res.json(paged(await withCompany(uid, rows), total, p));
     }),
   );
 }

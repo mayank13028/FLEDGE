@@ -180,6 +180,7 @@ admin.get(
         rows.map((r) => ({
           id: r.id,
           company_name: r.company_name,
+          logo_url: r.logo_url,
           status: r.status,
           is_flagged: r.is_flagged,
           category: category(r),

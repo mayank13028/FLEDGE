@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
 import { Button, Card, EmptyState, Skeleton, useToast } from "../../components/ui";
-import { StartupCard } from "../../components/domain/StartupCard";
+import { StartupIndex } from "../../components/domain/StartupIndex";
 
 const PAGE_LIMIT = 12;
 
@@ -102,17 +102,7 @@ export default function SavedStartupsPage() {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((startup) => (
-              <StartupCard
-                key={startup.id}
-                startup={startup}
-                isSaved
-                saving={unsaveMutation.isPending}
-                onToggleSave={(id) => unsaveMutation.mutate(id)}
-              />
-            ))}
-          </div>
+          <StartupIndex items={items} removing={unsaveMutation.isPending} onRemove={id => unsaveMutation.mutate(id)} />
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">

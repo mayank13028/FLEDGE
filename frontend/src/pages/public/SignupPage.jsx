@@ -120,7 +120,7 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
+    <main className="auth-form mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="p-6 sm:p-8">
         <div className="mb-5">
           <Logo size={28} />

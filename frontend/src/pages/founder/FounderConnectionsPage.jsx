@@ -1,6 +1,7 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Mail, Phone, User } from "lucide-react";
+import { Check, Copy, Mail, Phone } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatDate } from "../../lib/format";
 import {
@@ -125,11 +126,7 @@ export default function FounderConnectionsPage() {
               <Card key={conn.id} className="p-5 flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-3 border-b border-border-soft pb-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <User
-                      size={18}
-                      className="text-primary shrink-0"
-                      aria-hidden="true"
-                    />
+                    {conn.company_name && <span className="inline-flex items-center gap-2"><CompanyLogo size="sm" name={conn.company_name} logoUrl={conn.logo_url} />{conn.company_name}</span>}
                     <h2 className="text-base font-semibold text-text truncate">
                       {c.name || "Connected Investor"}
                     </h2>
@@ -141,7 +138,7 @@ export default function FounderConnectionsPage() {
 
                 <div className="flex flex-col gap-2.5 text-sm">
                   {c.email && (
-                    <div className="flex items-center justify-between gap-2 rounded-md bg-surface-muted px-3 py-2 border border-border-soft">
+                    <div className="flex items-center justify-between gap-2 py-1">
                       <div className="flex items-center gap-2 min-w-0">
                         <Mail
                           size={15}
@@ -159,7 +156,7 @@ export default function FounderConnectionsPage() {
                   )}
 
                   {c.phone && (
-                    <div className="flex items-center justify-between gap-2 rounded-md bg-surface-muted px-3 py-2 border border-border-soft">
+                    <div className="flex items-center justify-between gap-2 py-1">
                       <div className="flex items-center gap-2 min-w-0">
                         <Phone
                           size={15}

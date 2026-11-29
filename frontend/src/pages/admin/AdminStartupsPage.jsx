@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
@@ -77,7 +78,7 @@ export default function AdminStartupsPage() {
       key: "company_name",
       header: "Startup",
       render: (s) => (
-        <span className="font-medium text-text">{s.company_name || `Startup #${s.id}`}</span>
+        <span className="inline-flex items-center gap-2 font-medium text-text"><CompanyLogo size="sm" name={s.company_name} logoUrl={s.logo_url} />{s.company_name || `Startup #${s.id}`}</span>
       ),
     },
     {

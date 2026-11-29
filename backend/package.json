@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
     "test": "vitest run",
+    "seed:logos": "tsx scripts/seed-logos.ts",
     "seed": "tsx prisma/seed.ts",
     "import:legacy": "tsx scripts/import-legacy.mjs",
     "smoke": "tsx tests/smoke.ts",

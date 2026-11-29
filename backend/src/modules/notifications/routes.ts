@@ -1,3 +1,4 @@
+import { companyIdentities } from "../startups/companyIdentity.js";
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "../../lib/db.js";
@@ -42,7 +43,36 @@ notifications.get(
       }),
       db.notification.count({ where }),
     ]);
-    res.json(paged(rows, total, p));
+    const interestId = (meta: (typeof rows)[number]["meta"]) =>
+      meta &&
+      typeof meta === "object" &&
+      !Array.isArray(meta) &&
+      typeof meta.interest_id === "number"
+        ? meta.interest_id
+        : 0;
+    const ids = rows.map((row) => interestId(row.meta)).filter(Boolean);
+    const interests = ids.length
+      ? await db.interest.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, startup_id: true },
+        })
+      : [];
+    const startupIds = new Map(
+      interests.map((row) => [row.id, row.startup_id]),
+    );
+    const companies = await companyIdentities(subject(res).id, [
+      ...startupIds.values(),
+    ]);
+    res.json(
+      paged(
+        rows.map((row) => ({
+          ...row,
+          ...companies.get(startupIds.get(interestId(row.meta)) ?? 0),
+        })),
+        total,
+        p,
+      ),
+    );
   }),
 );
 notifications.get(
