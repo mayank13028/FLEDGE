@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkMinus } from "lucide-react";
+import { BookmarkMinus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatInrPaise } from "../../lib/format";
 import { CompanyLogo } from "./CompanyLogo";
@@ -33,7 +33,7 @@ export function StartupIndex({ items, resume = false, onRemove, removing = false
               <div><dt>Stage</dt><dd>{startup.stage === "mvp" ? "MVP" : startup.stage || "—"}</dd></div>
               <div><dt>Funding ask</dt><dd>{startup.ask_amount != null ? formatInrPaise(startup.ask_amount) : "—"}</dd></div>
             </dl>
-            {featured && <Link className="resume-link" to={`/startups/${startup.id}`}><Bookmark size={18} aria-hidden="true" /> Continue reading</Link>}
+            {featured && <Link className="resume-link" to={`/startups/${startup.id}`}><span className="bookmark-fold" aria-hidden="true" /> Continue reading</Link>}
             {onRemove && <button type="button" className="index-remove" disabled={removing} aria-label={`Remove ${name} from saved startups`} onClick={() => onRemove(startup.id)}>
               <BookmarkMinus size={17} aria-hidden="true" /> Remove
             </button>}

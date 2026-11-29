@@ -37,5 +37,6 @@ Layout: backend = /backend; ai-module = /ai-module; frontend = /frontend; API co
   - Risk flags use `--risk-text`/`--risk-tint` + icon + label, never `--accent`. Focus ring: 2px `--primary`.
   - On navy: only white, `--premium`, `--ai-bg`, `--accent`, `--cta`, `--navy-muted` for text; never `--primary` on navy (2.03:1); borders on navy are white at 20% alpha; one `--cta` per view.
 - Tone: confident, high-contrast, still no stock photos, glows, neon or glass blur.
+- Tactile details: one restrained satin highlight is allowed inside feathers (narrow white-to-transparent band, maximum 35% opacity). No rainbow or holographic foil, card tilt, 3D, or large-area blend modes. At most one animated highlight per view, never over text. Disable the effect under `prefers-reduced-motion`. On `(hover: none)` devices, use tap-select states only.
 - Performance first: lazy-loaded routes, no UI kit, no animation or chart lib without approval.
 - Design skills (Antigravity only): use only the skill named in the prompt (none if none named). `design-taste-frontend` = landing page only (do not run `gate`, `photos`, `effects`, `shoot`). `unslop` = finished screens, only when asked (do not run `snapshot`, `story`).

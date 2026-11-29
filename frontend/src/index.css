@@ -239,7 +239,16 @@ input, textarea {
   .metric-strip > div + div { border-inline-start: 0; border-block-start: 1px solid var(--border-soft); }
 }
 .evaluation-fan { width: min(100%, 17.5rem); align-self: center; }
-.evaluation-fan a:hover path:first-child, .evaluation-fan a:focus-visible path:first-child { stroke: var(--primary); stroke-width: 2; }
+.satin-feather { --hl: .5; }
+.feather-satin { visibility: hidden; transform: translateY(calc(-112px * var(--hl))); }
+.satin-feather:focus-visible .feather-axis > path, .satin-feather[data-selected="true"] .feather-axis > path { stroke: var(--primary); stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .satin-feather[data-selected="true"] .feather-satin { visibility: visible; transform: translateY(-56px); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .satin-feather:hover .feather-satin { visibility: visible; }
+  .satin-feather:focus-visible .feather-satin { visibility: visible; transform: translateY(-56px); }
+}
 .criterion-row { scroll-margin-top: 1rem; }
 .criterion-row:target { background: var(--primary-tint); }
 
@@ -335,4 +344,16 @@ input, textarea {
 @media (max-width: 767px) {
   .index-row, .index-feature { grid-template-columns: minmax(0,1fr); gap: .75rem; }
   .reviewed-profile { justify-self: center; }
+}
+
+.bookmark-fold { position: relative; display: inline-block; width: 15px; height: 23px; }
+.bookmark-fold::before, .bookmark-fold::after { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); }
+.bookmark-fold::before { background: var(--ink); }
+.bookmark-fold::after { inset: 1px 1px 2px; background: var(--premium-tint); transform-origin: top; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bookmark-fold::after { transition: transform 150ms ease-out; }
+  .resume-link:hover .bookmark-fold::after, .resume-link:focus-visible .bookmark-fold::after { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feather-satin { display: none; }
 }
