@@ -201,7 +201,7 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
   - Restricted filters (`location`, `q`, `ask_min`, `ask_max`) automatically exclude `premium` startups for non-subscribers.
   - Direct access (`GET /startups/:id`, `POST /startups/:id/save`, `POST /startups/:id/interest`, `GET /files/:id`) returns `403 PREMIUM_LOCKED` for non-subscribers on Premium startups.
 - **Contact reveal**:
-  - `message` in `POST /startups/:id/interest` strips email addresses and phone numbers (`[contact hidden]`).
+  - `message` in `POST /startups/:id/interest` preserves whitespace and redacts email addresses and phone numbers with `[contact hidden]` (omitted if the markers would exceed 500 characters). The founder inbox returns the stored message, and the interest notification includes it after its summary.
   - Only when founder calls `POST /founder/interests/:id/accept` is a `Connection` created; thereafter `GET /founder/connections`, `GET /investor/connections`, and `GET /startups/:id` (`contact` field) reveal `{ name, email, phone }`.
 - **AI evaluation flow & statuses**:
   - Editing founder profile (`POST/PUT /founder/profile`) resets `status` to `draft`, clears `current_ai_evaluation_id` and `category_override` (blocked with `409 REVIEW_IN_PROGRESS` while `under_review`).

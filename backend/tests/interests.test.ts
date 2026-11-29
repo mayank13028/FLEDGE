@@ -61,3 +61,50 @@ test("contacts are private before acceptance, terminal transition is owner-only 
     ).body.data,
   ).toEqual([]);
 });
+
+test("interest text survives submission, redaction, founder delivery and re-expression", async () => {
+  const founder = await actor("founder");
+  const investor = await actor("investor", "approved");
+  const startup = await db.founder.create({
+    data: {
+      user_id: founder.user.id,
+      status: "live",
+      category_override: "normal",
+    },
+  });
+  const endpoint = "/startups/" + startup.id + "/interest";
+  const send = (message: string) =>
+    request(app)
+      .post(endpoint)
+      .set("authorization", investor.token)
+      .send({ message });
+  const text =
+    "  Q3: 12.5% & 1234567 units by 2026-11-29.\nEmail jane+vc@example.org or call +91 98765 43210.  ";
+  const expected =
+    "  Q3: 12.5% & 1234567 units by 2026-11-29.\nEmail [contact hidden] or call [contact hidden].  ";
+  await send("x".repeat(501)).expect(422);
+  const first = await send(text).expect(201);
+  const stored = await db.interest.findUniqueOrThrow({
+    where: { id: first.body.id },
+  });
+  expect(stored.message).toBe(expected);
+  const inbox = await request(app)
+    .get("/founder/interests")
+    .set("authorization", founder.token)
+    .expect(200);
+  expect(inbox.body.data[0].message).toBe(expected);
+  const notifications = await request(app)
+    .get("/notifications")
+    .set("authorization", founder.token)
+    .expect(200);
+  expect(notifications.body.data[0].message).toBe(
+    "A verified investor expressed interest in your startup.\n" + expected,
+  );
+  await request(app)
+    .delete(endpoint)
+    .set("authorization", investor.token)
+    .expect(200);
+  const next = await send("x".repeat(500)).expect(201);
+  expect(next.body.message).toHaveLength(500);
+  expect(next.body.id).not.toBe(first.body.id);
+});

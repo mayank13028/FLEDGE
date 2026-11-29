@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { findPhoneNumbersInText } from "libphonenumber-js/max";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
 import { db, sqlTable } from "../../lib/db.js";
@@ -7,7 +8,6 @@ import {
   id,
   route,
   subject,
-  clean,
   paged,
   pageFields,
   paging,
@@ -26,10 +26,28 @@ const interestFields = {
   responded_at: true,
 } as const;
 const contact = { name: true, email: true, phone: true } as const;
-const safeText = (s: string) =>
-  s
-    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[contact hidden]")
-    .replace(/(?:\+?\d[ ()-]*){7,15}/g, "[contact hidden]");
+function redactContacts(message: string, replacement: string) {
+  let text = message.replace(
+    /[\p{L}\p{N}_+%-]+(?:\.[\p{L}\p{N}_+%-]+)*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}]{2,}/gu,
+    replacement,
+  );
+  // International numbers carry their country code. Also recognize domestic IN and US formats.
+  for (const country of ["IN", "US"] as const) {
+    for (const match of findPhoneNumbersInText(text, country).reverse()) {
+      text =
+        text.slice(0, match.startsAt) + replacement + text.slice(match.endsAt);
+    }
+  }
+  return text;
+}
+const interestMessage = z
+  .string()
+  .max(500)
+  .transform((text) => {
+    const redacted = redactContacts(text, "[contact hidden]");
+    // A short address can expand into a longer marker. Preserve all non-contact text.
+    return redacted.length <= 500 ? redacted : redactContacts(text, "");
+  });
 startupInterest.post(
   "/:id/interest",
   rateLimit({
@@ -45,7 +63,7 @@ startupInterest.post(
   }),
   route(async (req, res) => {
     const { message } = z
-      .object({ message: clean(500).transform(safeText).optional() })
+      .object({ message: interestMessage.optional() })
       .strict()
       .parse(req.body ?? {});
     const { startup, investor } = await accessible(
@@ -54,7 +72,8 @@ startupInterest.post(
     );
     if (startup.user_id === investor.user_id)
       fail(403, "FORBIDDEN", "Cannot express interest in your startup");
-    const note = "A verified investor expressed interest in your startup.";
+    const summary = "A verified investor expressed interest in your startup.";
+    const note = message ? summary + "\n" + message : summary;
     const interest = await db.$transaction(async (tx) => {
       const row = await tx.interest.create({
         data: { investor_id: investor.id, startup_id: startup.id, message },

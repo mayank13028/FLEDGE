@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -216,6 +216,7 @@ export default function StartupDetailPage() {
 
   const [interestModalOpen, setInterestModalOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const interestInput = useRef(null);
   const [interestMessage, setInterestMessage] = useState("");
   const [interestFormError, setInterestFormError] = useState("");
   const [loadingFileKey, setLoadingFileKey] = useState(null);
@@ -275,10 +276,15 @@ export default function StartupDetailPage() {
     },
   });
 
+  function closeInterest() {
+    setInterestModalOpen(false);
+    setInterestMessage("");
+    setInterestFormError("");
+  }
+
   const expressInterestMutation = useMutation({
     mutationFn: async (msg) => {
-      const clean = msg.trim();
-      const body = clean ? { message: clean } : {};
+      const body = msg ? { message: msg } : {};
       const res = await api.post(`/startups/${id}/interest`, body);
       if (res.error) throw res.error;
       return res.data;
@@ -287,9 +293,7 @@ export default function StartupDetailPage() {
       queryClient.setQueryData(["startup", id], (old) =>
         old ? { ...old, interest_status: data?.status ?? "pending" } : old
       );
-      setInterestModalOpen(false);
-      setInterestMessage("");
-      setInterestFormError("");
+      closeInterest();
       toast("Interest sent to the founder.", "success");
     },
     onError: (err) => {
@@ -898,9 +902,10 @@ export default function StartupDetailPage() {
       {/* Express Interest Modal */}
       <Modal
         open={interestModalOpen}
+        initialFocusRef={interestInput}
         onClose={() => {
           if (!expressInterestMutation.isPending) {
-            setInterestModalOpen(false);
+            closeInterest();
           }
         }}
         title={`Express interest in ${s.company_name || "this startup"}`}
@@ -910,7 +915,7 @@ export default function StartupDetailPage() {
             <Button
               variant="secondary"
               disabled={expressInterestMutation.isPending}
-              onClick={() => setInterestModalOpen(false)}
+              onClick={closeInterest}
             >
               Cancel
             </Button>
@@ -944,6 +949,7 @@ export default function StartupDetailPage() {
             </span>
           </div>
           <textarea
+            ref={interestInput}
             id="interest-message"
             rows={4}
             maxLength={500}

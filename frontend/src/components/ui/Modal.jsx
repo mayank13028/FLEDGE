@@ -3,16 +3,18 @@
  * Props: open, onClose, title, description?, children, footer?
  * Keyboard: Escape closes. Focus trapped inside.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { clsx } from "clsx";
 import { X } from "lucide-react";
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Modal({ open, onClose, title, description, children, footer, className }) {
+export function Modal({ open, onClose, title, description, children, footer, className, initialFocusRef = null }) {
   const dialogRef = useRef(null);
   const previousFocus = useRef(null);
+
+  const closeOnEscape = useEffectEvent(() => onClose());
 
   // Lock focus inside modal
   useEffect(() => {
@@ -49,19 +51,19 @@ export function Modal({ open, onClose, title, description, children, footer, cla
     }
 
     function escClose(e) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeOnEscape();
     }
 
     document.addEventListener("keydown", trap);
     document.addEventListener("keydown", escClose);
-    requestAnimationFrame(() => getFocusable()[0]?.focus());
+    (initialFocusRef?.current ?? getFocusable()[0])?.focus();
 
     return () => {
       document.removeEventListener("keydown", trap);
       document.removeEventListener("keydown", escClose);
       previousFocus.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open, initialFocusRef]);
 
   useEffect(() => {
     if (open) {
