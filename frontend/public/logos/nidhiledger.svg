@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#804a23"/><path d="M24 20V14H28V20ZM30 20V9H34V20ZM36 20V4H40V20Z" fill="#fff" transform="translate(-24 3) scale(1.4)"/><text x="24" y="43" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="11" fill="#fff">N</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="9" fill="#1E3A8A"/>
+  <path d="M10 17c0-2.2 3.8-4 8.5-4s8.5 1.8 8.5 4-3.8 4-8.5 4-8.5-1.8-8.5-4z" fill="#FBBF24"/>
+  <path d="M10 22v4c0 2.2 3.8 4 8.5 4s8.5-1.8 8.5-4v-4c0 2.2-3.8 4-8.5 4s-8.5-1.8-8.5-4z" fill="#FBBF24"/>
+  <path d="M10 29v4c0 2.2 3.8 4 8.5 4s8.5-1.8 8.5-4v-4c0 2.2-3.8 4-8.5 4s-8.5-1.8-8.5-4z" fill="#FBBF24"/>
+  <rect x="29" y="13" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+  <rect x="29" y="20" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+  <rect x="29" y="27" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+  <rect x="29" y="34" width="7" height="3" rx="1.5" fill="#FFFFFF"/>
+</svg>
