@@ -10,7 +10,7 @@ export const profileBody = z
   .object({
     company_name: clean(160),
     tagline: clean(200),
-    logo_url: file,
+    logo_url: z.union([file, z.string().regex(/^\/logos\/[a-z0-9-]+\.svg$/)]).nullable(),
     sector: clean(80),
     stage: z.enum(["idea", "mvp", "revenue"]),
     location: clean(120),

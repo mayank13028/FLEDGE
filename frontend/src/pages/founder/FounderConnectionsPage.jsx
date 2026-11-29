@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Copy, Mail, Phone } from "lucide-react";
@@ -125,7 +126,7 @@ export default function FounderConnectionsPage() {
               <Card key={conn.id} className="p-5 flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-3 border-b border-border-soft pb-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="contact-mark" aria-hidden="true" />
+                    {conn.company_name && <span className="inline-flex items-center gap-2"><CompanyLogo size="sm" name={conn.company_name} logoUrl={conn.logo_url} />{conn.company_name}</span>}
                     <h2 className="text-base font-semibold text-text truncate">
                       {c.name || "Connected Investor"}
                     </h2>

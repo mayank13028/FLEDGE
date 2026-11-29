@@ -287,3 +287,5 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
    - Subscriptions & Payments Ledger (`/admin/subscriptions`, `/admin/payments`)
    - Reports Queue & Resolution (`/admin/reports`, `/:id/resolve`)
    - Platform Settings & Audit Logs (`/admin/settings`, `/admin/audit-logs`)
+
+Company identity fields (`company_name`, `logo_url`) accompany visible startup cards, interests, connections, linked interest notifications, founder dashboards and admin startup rows. Locked cards omit both fields. Uploaded logos use the authenticated file route. Fictional seed marks use same-origin `/logos/*.svg`.

@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -79,8 +80,8 @@ export default function InvestorConnectionsPage() {
                       to={`/startups/${startup_id}`}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                     >
-                      <span className="contact-mark" aria-hidden="true" />
-                      Startup #{startup_id}
+                      <CompanyLogo size="sm" name={conn.company_name} logoUrl={conn.logo_url} />
+                      {conn.company_name || `Startup #${startup_id}`}
                     </Link>
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-text-muted">

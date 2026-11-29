@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { founderInterestsQuery } from "../../lib/founderInterests";
 import { useId, useState } from "react";
 import { EvaluationFan } from "../../components/domain/EvaluationFan";
@@ -182,6 +183,7 @@ export default function FounderDashboardPage() {
       <header className="dashboard-lead founder-lead">
         <div>
           <div className="dashboard-context">Founder dashboard <StatusBadge status={status} /></div>
+          {d.company_name && <CompanyLogo name={d.company_name} logoUrl={d.logo_url} />}
           <h1>{isBrandNewFounder ? "Start your startup profile" : nextStep.title}</h1>
           <p>{isBrandNewFounder
             ? "Introduce your company, team, and funding plans. You can save your progress and return whenever you’re ready."

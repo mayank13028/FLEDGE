@@ -1,78 +1,12 @@
-import { memo, useEffect, useState } from "react";
+import { CompanyLogo } from "./CompanyLogo";
+import { memo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bookmark, BookmarkCheck, MapPin } from "lucide-react";
 import { clsx } from "clsx";
-import {
-  fetchProtectedFileBlobUrl,
-  formatInrPaise,
-  isProtectedFilePath,
-  safeHttpUrl,
-} from "../../lib/format";
+import { formatInrPaise } from "../../lib/format";
 import { Badge, Button, Card } from "../ui";
 import { CategoryBadge } from "./CategoryBadge";
 import { LockedOverlay } from "./LockedOverlay";
-
-export function CardLogo({ logoUrl, companyName }) {
-  const [src, setSrc] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const isFile = isProtectedFilePath(logoUrl);
-  const extUrl = safeHttpUrl(logoUrl);
-
-  useEffect(() => {
-    setFailed(false);
-    if (!isFile) {
-      setSrc(extUrl);
-      return;
-    }
-    let active = true;
-    let objUrl = null;
-    fetchProtectedFileBlobUrl(logoUrl)
-      .then((u) => {
-        if (!active) {
-          URL.revokeObjectURL(u);
-          return;
-        }
-        objUrl = u;
-        setSrc(u);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-      if (objUrl) URL.revokeObjectURL(objUrl);
-    };
-  }, [logoUrl, isFile, extUrl]);
-
-  const initials = (companyName || "S")
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-
-  if (!src || failed) {
-    return (
-      <div
-        className="h-12 w-12 shrink-0 rounded-full border border-border bg-surface-muted flex items-center justify-center text-sm font-semibold text-ink select-none"
-        aria-hidden="true"
-      >
-        {initials || "S"}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={`${companyName || "Startup"} logo`}
-      loading="lazy"
-      width={48}
-      height={48}
-      onError={() => setFailed(true)}
-      className="h-12 w-12 shrink-0 rounded-full border border-border object-cover bg-surface"
-    />
-  );
-}
 
 export const StartupCard = memo(function StartupCard({
   startup,
@@ -95,9 +29,9 @@ export const StartupCard = memo(function StartupCard({
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
-            <CardLogo
+            <CompanyLogo
               logoUrl={startup.logo_url}
-              companyName={startup.company_name}
+              name={startup.company_name}
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">

@@ -1,7 +1,8 @@
 import { Bookmark, BookmarkMinus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatInrPaise } from "../../lib/format";
-import { CardLogo, StartupCard } from "./StartupCard";
+import { CompanyLogo } from "./CompanyLogo";
+import { StartupCard } from "./StartupCard";
 import { CategoryBadge } from "./CategoryBadge";
 
 export function StartupIndex({ items, resume = false, onRemove, removing = false }) {
@@ -16,7 +17,7 @@ export function StartupIndex({ items, resume = false, onRemove, removing = false
         return (
           <li key={startup.id} className={featured ? "index-feature" : "index-row"}>
             <div className="index-company">
-              <CardLogo logoUrl={startup.logo_url} companyName={name} />
+              <CompanyLogo logoUrl={startup.logo_url} name={name} />
               <div>
                 <Link className="index-name" to={`/startups/${startup.id}`}>{name}</Link>
                 {startup.tagline && <p>{startup.tagline}</p>}

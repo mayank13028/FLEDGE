@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api";
@@ -141,7 +142,7 @@ export default function NotificationsPage() {
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-text leading-snug whitespace-pre-wrap break-words">
-                    {notif.message}
+                    {notif.company_name && <CompanyLogo size="sm" name={notif.company_name} logoUrl={notif.logo_url} />} {notif.message}
                   </p>
                   <p className="text-xs text-text-muted mt-1">
                     {formatDate(notif.created_at)}

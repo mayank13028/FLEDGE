@@ -4,42 +4,7 @@ import { db } from "../src/lib/db.js";
 import { env } from "../src/config/env.js";
 import { mockEvaluator, payload } from "../src/modules/ai/mockEvaluator.js";
 import { score, settings } from "../src/modules/ai/scoring.js";
-const companies = [
-  [
-    "KhetCool",
-    "agritech",
-    "Pune",
-    "Solar cold storage for farmer cooperatives",
-  ],
-  [
-    "NidhiLedger",
-    "fintech",
-    "Bengaluru",
-    "Invoice reconciliation for rural lenders",
-  ],
-  ["PaathLab", "edtech", "Jaipur", "Remote science labs for district schools"],
-  [
-    "SehatRelay",
-    "healthtech",
-    "Hyderabad",
-    "Diagnostic sample logistics for clinics",
-  ],
-  [
-    "SuryaMeter",
-    "cleantech",
-    "Ahmedabad",
-    "Solar fleet performance monitoring",
-  ],
-  ["DockRoster", "SaaS", "Mumbai", "Shift planning for logistics operators"],
-  ["NeemWeave", "D2C", "Surat", "Traceable cotton workwear"],
-  ["MittiSense", "agritech", "Nashik", "Irrigation sensors for grape growers"],
-  ["SetuBooks", "fintech", "Indore", "Bookkeeping for small distributors"],
-  ["BhashaKit", "edtech", "Kochi", "Local language reading practice"],
-  ["ArogyaCart", "healthtech", "Chennai", "Clinic inventory forecasting"],
-  ["LoopBrick", "cleantech", "Nagpur", "Recycled masonry for small builders"],
-  ["FleetPatch", "SaaS", "Noida", "Maintenance records for delivery fleets"],
-  ["MilletBox", "D2C", "Mysuru", "Millet breakfasts from local mills"],
-];
+import { companies } from "./companies.js";
 async function seed() {
   if (
     !env.ADMIN_EMAIL ||
@@ -107,6 +72,7 @@ async function seed() {
           create: {
             user_id: u.id,
             company_name: name,
+            logo_url: "/logos/" + name.toLowerCase() + ".svg",
             tagline,
             sector,
             location,
@@ -133,6 +99,12 @@ async function seed() {
             status: "live",
           },
         });
+        if (!p.logo_url) {
+          await tx.founder.updateMany({
+            where: { id: p.id, company_name: name, OR: [{ logo_url: null }, { logo_url: "" }] },
+            data: { logo_url: "/logos/" + name.toLowerCase() + ".svg" },
+          });
+        }
         startups.push(p);
         if (!(await tx.holding.count({ where: { startup_id: p.id } }))) {
           await tx.holding.createMany({

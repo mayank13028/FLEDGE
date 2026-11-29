@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -312,6 +313,7 @@ function validateAndBuildPayload(form) {
   for (const key of ["logo_url", "deck_url", "financials_url"]) {
     const v = (form[key] ?? "").trim();
     if (v) payload[key] = v;
+    else if (key === "logo_url") payload[key] = null;
   }
 
   if (form.video_url.trim()) {
@@ -530,7 +532,7 @@ function FileUploadControl({
 
   async function handleRemove() {
     setError("");
-    if (value && /^\/files\/[1-9]\d*$/.test(value)) {
+    if (kind !== "logo" && value && /^\/files\/[1-9]\d*$/.test(value)) {
       const fileId = value.slice(7);
       setRemoving(true);
       const res = await api.delete(`/files/${fileId}`);
@@ -1483,14 +1485,14 @@ export default function FounderProfilePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <FileUploadControl
+            <div><CompanyLogo name={form.company_name} logoUrl={form.logo_url} /><FileUploadControl
               kind="logo"
               value={form.logo_url}
               disabled={isLocked}
               toast={toast}
               onUploaded={(url) => updateField("logo_url", url)}
               onRemoved={() => updateField("logo_url", "")}
-            />
+            /></div>
             <FileUploadControl
               kind="deck"
               value={form.deck_url}

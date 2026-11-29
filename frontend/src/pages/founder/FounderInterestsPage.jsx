@@ -1,3 +1,4 @@
+import { CompanyLogo } from "../../components/domain/CompanyLogo";
 import { founderInterestsQuery } from "../../lib/founderInterests";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -222,7 +223,7 @@ export default function FounderInterestsPage() {
                       <StatusBadge status={item.status} />
                     </div>
                     <p className="text-xs text-text-muted">
-                      Received {formatDate(item.created_at) ?? "—"}
+                      {item.company_name && <span className="inline-flex items-center gap-2"><CompanyLogo size="sm" name={item.company_name} logoUrl={item.logo_url} />{item.company_name}</span>} · Received {formatDate(item.created_at) ?? "—"}
                       {item.responded_at
                         ? ` · Responded ${formatDate(item.responded_at)}`
                         : ""}
