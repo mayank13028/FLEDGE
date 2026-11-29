@@ -154,6 +154,18 @@ export default function LandingPage() {
     setHydrated(true);
   }, []);
 
+  const spotlight = useQuery({
+    queryKey: ["public", "spotlight"],
+    queryFn: async () => {
+      const result = await api.get("/startups/spotlight");
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    gcTime: 0,
+    staleTime: 0,
+    refetchInterval: 60_000,
+  });
+
   const plansQuery = useQuery({
     queryKey: ["public", "plans"],
     queryFn: async () => {
@@ -205,7 +217,7 @@ export default function LandingPage() {
           </div>
 
           <div className="min-w-0">
-            <FeatherFan />
+            <FeatherFan spotlight={spotlight.isError ? null : spotlight.data} />
           </div>
         </div>
       </Section>

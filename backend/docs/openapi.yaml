@@ -4602,6 +4602,97 @@
           }
         }
       }
+    },
+    "/startups/spotlight": {
+      "get": {
+        "summary": "Highest-scoring live startup with founder-approved public scorecard, or null",
+        "tags": [
+          "startups"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success with data envelope"
+          }
+        }
+      }
+    },
+    "/founder/spotlight": {
+      "get": {
+        "summary": "Preview the exact public scorecard and read spotlight consent",
+        "tags": [
+          "founder"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success with data envelope"
+          }
+        }
+      },
+      "put": {
+        "summary": "Approve the displayed company name and current evaluation for public spotlight",
+        "tags": [
+          "founder"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success with data envelope"
+          },
+          "409": {
+            "description": "Spotlight preview changed or is ineligible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "company_name",
+                  "evaluation_id"
+                ],
+                "properties": {
+                  "company_name": {
+                    "type": "string"
+                  },
+                  "evaluation_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Withdraw public spotlight consent",
+        "tags": [
+          "founder"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success with data envelope"
+          }
+        }
+      }
     }
   }
 }

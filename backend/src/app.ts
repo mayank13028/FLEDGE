@@ -1,3 +1,4 @@
+import { founderSpotlight, publicSpotlight } from "./modules/startups/spotlight.js";
 ﻿import { validateEnvelope } from "./middleware/validate.js";
 import { resolve } from "node:path";
 import { MulterError } from "multer";
@@ -96,6 +97,7 @@ app.use(
 app.use("/payments", authenticate, verified, requireRole("investor"), payments);
 app.use("/auth", auth);
 app.get("/startups/preview", preview);
+app.get("/startups/spotlight", publicSpotlight);
 app.use(
   "/startups",
   authenticate,
@@ -119,6 +121,7 @@ app.use(
   verified,
   requireRole("founder"),
   founderInterests,
+  founderSpotlight,
   founder,
 );
 app.get("/", (_req, res) =>

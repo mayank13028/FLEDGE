@@ -155,6 +155,8 @@ model Founder {
   views_count Int @default(0)
   completion_pct Int @default(0)
   submitted_at DateTime?
+  spotlight_evaluation_id Int?
+  spotlight_company_name String?
   current_ai_evaluation_id Int? @unique
   category_override Category?
   is_flagged Boolean @default(false)

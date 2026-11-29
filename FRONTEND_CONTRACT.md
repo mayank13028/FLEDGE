@@ -47,7 +47,7 @@
 
 ---
 
-## 4. Endpoints (84 total: 83 standard + 1 `PAYMENT_MOCK`-only)
+## 4. Endpoints (88 total: 87 standard + 1 `PAYMENT_MOCK`-only)
 
 **Response & Error Conventions**:
 - Single-resource responses are **bare objects**, while paginated lists use `{ data, meta }`.
@@ -55,7 +55,7 @@
 Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_MISMATCH / LOCAL_STORAGE`, `401 AUTH_REQUIRED / INVALID_SESSION / INVALID_CREDENTIALS / INVALID_TOKEN`, `403 EMAIL_NOT_VERIFIED / FORBIDDEN / INVESTOR_NOT_VERIFIED / PREMIUM_LOCKED`, `404 NOT_FOUND / ORDER_NOT_FOUND`, `409 CONFLICT / REVIEW_IN_PROGRESS / TERMINAL_INTEREST / PAYMENT_CONFLICT / SELF_DEACTIVATION`, `413 BODY_TOO_LARGE / FILE_TOO_LARGE`, `422 VALIDATION_ERROR / INCOMPLETE_PROFILE / INVALID_FILE / INVALID_PROOF / FILE_REQUIRED / MISSING_PROOF`, `429 RATE_LIMIT`.  
 **Strict Envelope**: `validateEnvelope` rejects unexpected query params on non-listed GETs and unexpected bodies on GET/DELETE/no-body POSTs with `422 VALIDATION_ERROR`.
 
-### Public & System (7)
+### Public & System (8)
 | Method | Path | Role | Request Body | Response Shape |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Public | — | `{ name, version, docs }` |
@@ -64,6 +64,7 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
 | `GET` | `/docs/openapi.yaml` | Public | — | YAML file |
 | `GET` | `/plans` | Public | — | `{ data: [{ plan, amount, currency, features }] }` |
 | `GET` | `/startups/preview` | Public | — | `{ data: [LockedCard (no id)] }` (max 6) |
+| `GET` | `/startups/spotlight` | Public | — | `{ data: PublicScorecard or null }`. Highest total score among active, live, unflagged founders who approved their current evaluation and company name. Ties use lowest startup id. |
 | `POST` | `/payments/webhook` | Razorpay | Raw JSON + `X-Razorpay-Signature` | `{ received: true }` |
 
 ### Auth (11)
@@ -82,9 +83,12 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
 | `PATCH` | `/auth/me` | Auth | `{ name?, phone?: string \| null }` | `{ id, name, email, phone, role, is_verified }` |
 | `POST` | `/auth/change-password` | Auth | `{ current_password, new_password }` | `{ success: true }` (`400 INVALID_PASSWORD`, revokes refresh tokens) |
 
-### Founder (10)
+### Founder (13)
 | Method | Path | Role | Request Body | Response Shape |
 | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/founder/spotlight` | Founder | — | `{ data: { preview, approved, has_consent } }`. Preview is null or a PublicScorecard plus evaluation_id. |
+| `PUT` | `/founder/spotlight` | Founder | `{ evaluation_id, company_name }` | `{ data: { approved: true } }`. Stale or ineligible preview returns 409 SPOTLIGHT_CHANGED. |
+| `DELETE` | `/founder/spotlight` | Founder | — | `{ data: { approved: false } }`. Withdraws any prior approval. |
 | `GET` | `/founder/dashboard` | Founder | — | `{ completion_pct, status, ai_evaluation, views_count, unique_investors_viewed, interests_pending, interests_accepted, interests_declined, recent_notifications }` |
 | `GET` | `/founder/profile` | Founder | — | `{ ...profileFields, id, status, completion_pct, category_override, ai_evaluation, funding_history, shareholding }` |
 | `POST` | `/founder/profile` | Founder | Partial profile fields + optional `funding_history[]`, `shareholding[]` | Same as `GET /founder/profile` |
@@ -197,6 +201,7 @@ Common codes: `400 INVALID_REQUEST / INVALID_SIGNATURE / INVALID_EVENT / AMOUNT_
 - **Premium lock / blur**:
   - Effective category = `category_override ?? current_ai_evaluation.category ?? "normal"`.
   - Non-subscribers (`!subscribed(investor.id)`) viewing discovery lists receive locked Premium cards: `{ sector, stage, category: "premium", id, locked: true, ask_range: "under_10_lakh"|"10_lakh_to_1_crore"|"1_crore_and_above", tagline: "Startup seeking investment" }` (company name, logo, location, exact ask, AI scores hidden).
+  - PublicScorecard contains only `company_name`, `total_score`, and seven numeric `criteria_scores`. Public spotlight consent defaults off and does not transfer to a new evaluation. The landing page shows the rubric when there is no eligible company.
   - `/startups/preview` returns up to 6 locked teaser cards without `id`.
   - Restricted filters (`location`, `q`, `ask_min`, `ask_max`) automatically exclude `premium` startups for non-subscribers.
   - Direct access (`GET /startups/:id`, `POST /startups/:id/save`, `POST /startups/:id/interest`, `GET /files/:id`) returns `403 PREMIUM_LOCKED` for non-subscribers on Premium startups.

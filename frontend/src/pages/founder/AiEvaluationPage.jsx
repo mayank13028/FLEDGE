@@ -1,3 +1,4 @@
+import { SpotlightConsent } from "./SpotlightConsent";
 import { EvaluationFan } from "../../components/domain/EvaluationFan";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -626,6 +627,8 @@ export default function AiEvaluationPage() {
           </div>
         </Card>
       )}
+
+      <SpotlightConsent status={status} />
 
       {/* Current AI Evaluation Results */}
       {profile?.ai_evaluation ? (

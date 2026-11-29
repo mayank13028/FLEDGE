@@ -81,6 +81,8 @@ test("payload scrubs URLs, credentials and newline-split phone numbers case-inse
     completion_pct: 80,
     submitted_at: null,
     current_ai_evaluation_id: null,
+    spotlight_evaluation_id: null,
+    spotlight_company_name: null,
     category_override: null,
     is_flagged: false,
     updated_at: new Date(),
