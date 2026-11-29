@@ -170,10 +170,3 @@ input, textarea {
     }
   }
 }
-
-.public-loader { min-height: 45vh; display: grid; place-items: center; }
-.public-loader i { width: 16px; height: 38px; border: 2px solid var(--primary); border-radius: 95% 0 95% 0; transform: rotate(22deg); }
-@media (prefers-reduced-motion: no-preference) {
-  .public-loader i { animation: feather-drift 1.3s ease-in-out infinite alternate; }
-  @keyframes feather-drift { to { transform: translateY(5px) rotate(36deg); } }
-}

@@ -9,8 +9,8 @@ import {
   Lock,
   Mail,
   Phone,
-  Unlock,
   ShieldCheck,
+  Unlock,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { api } from "../../lib/api";
@@ -20,7 +20,6 @@ import { CategoryBadge, LockedOverlay } from "../../components/domain";
 import { FeatherFan } from "../../components/domain/FeatherFan";
 import { FeatherDivider } from "../../components/domain/FeatherDivider";
 
-import { WhyFledge, ScrollStory, DemoAccess } from "./LandingFeatures";
 import "./landing.css";
 
 const RUBRIC = [
@@ -148,11 +147,7 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [hydrated, setHydrated] = useState(false);
   const [howTab, setHowTab] = useState("founder");
-
-
   const [consentStep, setConsentStep] = useState(0);
-  const activeConsent = CONSENT_STEPS[consentStep];
-  const isContactRevealed = consentStep === 2;
 
   // Defer public data fetches until after first paint
   useEffect(() => {
@@ -172,8 +167,8 @@ export default function LandingPage() {
 
   const plans = plansQuery.data ?? [];
   const showPricing = plansQuery.isPending || plans.length > 0;
-
-
+  const activeConsent = CONSENT_STEPS[consentStep];
+  const isContactRevealed = consentStep === 2;
 
   return (
     <main className="bg-surface text-text">
@@ -300,10 +295,8 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      <WhyFledge />
-
       {/* 4. AI Rubric (ai band) */}
-      <FeatherDivider variant="sweep" from="white" to="ai" flip />
+      <FeatherDivider variant="sweep" from="primary-tint" to="ai" flip />
       <Section tone="ai" innerClassName="py-12 sm:py-16">
         <div className="scroll-reveal">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -357,10 +350,8 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      <FeatherDivider from="ai" to="cream" />
-      <ScrollStory />
-
       {/* 5. Consent flow (cream band) */}
+      <FeatherDivider variant="sweep" from="ai" to="cream" />
       <Section tone="cream" innerClassName="py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center scroll-reveal">
           <div className="lg:col-span-6">
@@ -670,8 +661,6 @@ export default function LandingPage() {
       ) : (
         <FeatherDivider variant="sweep" from="premium" to="muted" flip />
       )}
-
-      {import.meta.env.VITE_DEMO_MODE === "true" && <DemoAccess />}
 
       {/* 8. FAQ (--surface-muted) */}
       <Section tone="muted" innerClassName="py-12 sm:py-16">

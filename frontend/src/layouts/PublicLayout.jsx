@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { roleHome, useAuth } from "../context/AuthContext";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -59,9 +58,7 @@ export default function PublicLayout() {
       </header>
       <div className="flex-1">
         <ErrorBoundary>
-          <Suspense fallback={<div className="public-loader" role="status"><i aria-hidden="true" /><span className="sr-only">Loading page</span></div>}>
-            <Outlet />
-          </Suspense>
+          <Outlet />
         </ErrorBoundary>
       </div>
     </div>
